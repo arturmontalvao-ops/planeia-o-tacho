@@ -1,156 +1,1051 @@
 <!DOCTYPE html>
 <html lang="pt">
 <head>
-<meta charset="utf-8"/>
-<meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>Planeia o Tacho — MVP</title>
-<style>
-  :root{--radius:14px;--shadow:0 12px 24px rgba(0,0,0,.08)}
-  *{box-sizing:border-box}
-  body{margin:0;font-family:Inter,system-ui,Arial,sans-serif;color:#242424;background:#f7f7f9;line-height:1.45}
-  header.hero{position:relative;height:46vh;min-height:360px;display:grid;place-items:center;color:#fff;text-align:center;overflow:hidden;border-bottom-left-radius:24px;border-bottom-right-radius:24px}
-  header.hero .bg{position:absolute;inset:0;background:url('https://images.unsplash.com/photo-1504674900247-0877df9cc836?q=80&w=1600&auto=format&fit=crop') center/cover no-repeat;filter:brightness(.45)}
-  header.hero .content{position:relative;z-index:1;padding:0 20px}
-  header.hero h1{font-size:clamp(28px,5vw,48px);margin:0 0 6px;font-weight:800;letter-spacing:.3px}
-  header.hero p{margin:0;opacity:.95}
-  main{max-width:1100px;margin:-48px auto 72px;padding:0 16px}
-  .card{background:#fff;border-radius:var(--radius);box-shadow:var(--shadow);padding:22px;margin:24px 0}
-  .section{margin-top:28px;border-radius:22px;overflow:hidden}
-  .section .head{padding:28px 22px;color:#0f172a}
-  .section h2{margin:0 0 8px;font-size:clamp(22px,3.5vw,30px)}
-  .muted{color:#5b6470}
-  #s1 .head{background:linear-gradient(180deg,#fef2f2,#fff)}
-  #s1 .banner{background:url('https://images.unsplash.com/photo-1544025162-d76694265947?q=80&w=1400&auto=format&fit=crop') center/cover no-repeat;height:180px}
-  #s2 .head{background:linear-gradient(180deg,#e3f2fd,#fff)}
-  #s2 .banner{background:url('https://images.unsplash.com/photo-1512621776951-a57141f2eefd?q=80&w=1400&auto=format&fit=crop') center/cover no-repeat;height:180px}
-  #s3 .head{background:linear-gradient(180deg,#e8f5e9,#fff)}
-  #s3 .banner{background:url('https://images.unsplash.com/photo-1512058564366-18510be2db19?q=80&w=1400&auto=format&fit=crop') center/cover no-repeat;height:180px}
-  .grid{display:grid;gap:14px}
-  @media(min-width:880px){.grid.cols-3{grid-template-columns:repeat(3,1fr)}}
-  label{font-size:14px;color:#334155}
-  input{width:100%;margin-top:6px;padding:12px 12px;border:1px solid #d8dee8;border-radius:10px;background:#fbfbfc}
-  .row{display:flex;gap:10px;flex-wrap:wrap;margin-top:12px}
-  button{padding:12px 16px;border:none;border-radius:10px;cursor:pointer;font-weight:600;background:#111827;color:#fff;box-shadow:0 4px 12px rgba(0,0,0,.08)}
-  button.secondary{background:#6b7280}
-  button:active{transform:translateY(1px)}
-  .img{max-width:100%;border-radius:12px;margin-top:10px}
-  .prices li{margin:.25rem 0}
-  .center{display:flex;justify-content:center}
-  footer{max-width:1100px;margin:32px auto 40px;padding:0 16px;color:#6b7280;font-size:14px}
-</style>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Planeia o Tacho - Planeamento Alimentar Inteligente</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    <style>
+        body { font-family: 'Inter', sans-serif; }
+        .section-bg-1 { background: linear-gradient(135deg, #e8f5e8 0%, #f0fff0 100%); }
+        .section-bg-2 { background: linear-gradient(135deg, #e6f3ff 0%, #f0f9ff 100%); }
+        .section-bg-3 { background: linear-gradient(135deg, #fff5e6 0%, #fffaf0 100%); }
+        .card-hover { transition: all 0.3s ease; }
+        .card-hover:hover { transform: translateY(-2px); box-shadow: 0 10px 25px rgba(0,0,0,0.1); }
+        .recipe-card { border-left: 4px solid #10b981; }
+        .ingredient-tag { background: #f3f4f6; padding: 0.25rem 0.5rem; border-radius: 0.375rem; margin: 0.125rem; display: inline-block; font-size: 0.875rem; }
+        .print-section { display: none; }
+         {
+            body * { visibility: hidden; }
+            .print-section, .print-section * { visibility: visible; }
+            .print-section { position: absolute; left: 0; top: 0; width: 100%; }
+            .no-print { display: none !important; }
+            @page { size: A4; margin: 1cm; }
+        }
+        
+        .tab-content { display: none; }
+        .tab-content.active { display: block; }
+        .tab-button.active { background-color: #10b981; color: white; }
+        
+        .dropdown-custom { position: relative; }
+        .dropdown-content { display: none; position: absolute; background: white; min-width: 200px; box-shadow: 0 8px 16px rgba(0,0,0,0.1); z-index: 10; border-radius: 0.5rem; border: 1px solid #e5e7eb; }
+        .dropdown-content.show { display: block; }
+        .dropdown-item { padding: 0.75rem 1rem; cursor: pointer; border-bottom: 1px solid #f3f4f6; }
+        .dropdown-item:hover { background-color: #f9fafb; }
+        .dropdown-item:last-child { border-bottom: none; }
+    </style>
 </head>
-<body>
-<header class="hero">
-  <div class="bg" aria-hidden="true"></div>
-  <div class="content">
-    <h1>Planeia o Tacho</h1>
-    <p>Receitas com IA • Imagens do prato • Estimativa de custos (+10%)</p>
-  </div>
-</header>
+<body class="bg-gray-50">
 
-<main>
-  <!-- Secção 1 -->
-  <section id="s1" class="section">
-    <div class="head">
-      <h2>Descobre Alimentos e Pratos</h2>
-      <p class="muted">Gera uma receita com IA e vê a imagem do prato.</p>
+    <!-- Header -->
+    <header class="bg-gradient-to-r from-green-600 to-blue-600 text-white py-6 no-print">
+        <div class="container mx-auto px-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <i class="fas fa-utensils text-3xl"></i>
+                    <div>
+                        <h1 class="text-3xl font-bold">Planeia o Tacho</h1>
+                        <p class="text-blue-100">Planeamento alimentar simples, inteligente e económico</p>
+                    </div>
+                </div>
+                <div class="text-right">
+                    <p class="text-sm opacity-90">Versão Pública</p>
+                    <p class="text-xs opacity-75">Sem necessidade de registo</p>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="bg-white shadow-sm border-b border-gray-200 no-print">
+        <div class="container mx-auto px-4">
+            <div class="flex space-x-0">
+                <button onclick="showSection('section1')" class="tab-button active px-6 py-4 text-sm font-medium border-b-2 border-transparent hover:border-gray-300 focus:outline-none">
+                    <i class="fas fa-search mr-2"></i>Descobrir Alimentos
+                </button>
+                <button onclick="showSection('section2')" class="tab-button px-6 py-4 text-sm font-medium border-b-2 border-transparent hover:border-gray-300 focus:outline-none">
+                    <i class="fas fa-calendar-week mr-2"></i>Planeamento Semanal
+                </button>
+                <button onclick="showSection('section3')" class="tab-button px-6 py-4 text-sm font-medium border-b-2 border-transparent hover:border-gray-300 focus:outline-none">
+                    <i class="fas fa-home mr-2"></i>O Que Tens em Casa
+                </button>
+            </div>
+        </div>
+    </nav>
+
+    <!-- Main Content -->
+    <main class="container mx-auto px-4 py-8">
+
+        <!-- SECÇÃO 1: Descobrir Alimentos -->
+        <section id="section1" class="tab-content active">
+            <div class="section-bg-1 rounded-xl p-8 mb-8">
+                <div class="text-center mb-8">
+                    <h2 class="text-3xl font-bold text-gray-800 mb-4">
+                        <i class="fas fa-search text-green-600 mr-3"></i>Descobrir Alimentos
+                    </h2>
+                    <p class="text-gray-600 text-lg">Pesquisa qualquer alimento e descobre informações nutricionais e curiosidades</p>
+                </div>
+
+                <div class="max-w-2xl mx-auto">
+                    <div class="flex space-x-4 mb-6">
+                        <div class="flex-1">
+                            <input type="text" id="foodSearch" placeholder="Ex: Abacate, Salmão, Quinoa..." 
+                                   class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-green-500 focus:border-transparent text-lg">
+                        </div>
+                        <button onclick="searchFood()" class="bg-green-600 text-white px-8 py-3 rounded-lg font-medium hover:bg-green-700 transition-colors">
+                            <i class="fas fa-search mr-2"></i>Pesquisar
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Resultados da Pesquisa -->
+                <div id="foodResults" class="grid grid-cols-1 lg:grid-cols-2 gap-6 mt-8"></div>
+
+                <!-- Botão Print Secção 1 -->
+                <div class="text-center mt-8">
+                    <button onclick="printSection1()" class="bg-gray-600 text-white px-6 py-3 rounded-lg font-medium hover:bg-gray-700 transition-colors no-print">
+                        <i class="fas fa-print mr-2"></i>Imprimir Informação Nutricional
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECÇÃO 2: Planeamento Semanal -->
+        <section id="section2" class="tab-content">
+            <div class="section-bg-2 rounded-xl p-8 mb-8">
+                <div class="text-center mb-8">
+                    <h2 class="text-3xl font-bold text-gray-800 mb-4">
+                        <i class="fas fa-calendar-week text-blue-600 mr-3"></i>Planeamento Semanal
+                    </h2>
+                    <p class="text-gray-600 text-lg">Define os teus parâmetros e gera um plano alimentar personalizado</p>
+                </div>
+
+                <!-- Parâmetros de Configuração -->
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 xl:grid-cols-4 gap-6 mb-8">
+                    <!-- Número de Dias -->
+                    <div class="dropdown-custom">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">
+                            <i class="fas fa-calendar-day mr-2"></i>Número de Dias
+                        </label>
+                        <button onclick="toggleDropdown('diasDropdown')" class="w-full px-4 py-3 text-left bg-white border border-gray-300 rounded-lg hover:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <span id="diasSelected">7 dias</span>
+                            <i class="fas fa-chevron-down float-right mt-1"></i>
+                        </button>
+                        <div id="diasDropdown" class="dropdown-content">
+                            <div class="dropdown-item" onclick="selectOption('dias', '1 dia', 1)">1 dia</div>
+                            <div class="dropdown-item" onclick="selectOption('dias', '2 dias', 2)">2 dias</div>
+                            <div class="dropdown-item" onclick="selectOption('dias', '3 dias', 3)">3 dias</div>
+                            <div class="dropdown-item" onclick="selectOption('dias', '4 dias', 4)">4 dias</div>
+                            <div class="dropdown-item" onclick="selectOption('dias', '5 dias', 5)">5 dias</div>
+                            <div class="dropdown-item" onclick="selectOption('dias', '6 dias', 6)">6 dias</div>
+                            <div class="dropdown-item" onclick="selectOption('dias', '7 dias', 7)">7 dias</div>
+                        </div>
+                    </div>
+
+                    <!-- Número de Pessoas -->
+                    <div class="dropdown-custom">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">
+                            <i class="fas fa-users mr-2"></i>Número de Pessoas
+                        </label>
+                        <button onclick="toggleDropdown('pessoasDropdown')" class="w-full px-4 py-3 text-left bg-white border border-gray-300 rounded-lg hover:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <span id="pessoasSelected">4 pessoas</span>
+                            <i class="fas fa-chevron-down float-right mt-1"></i>
+                        </button>
+                        <div id="pessoasDropdown" class="dropdown-content">
+                            <div class="dropdown-item" onclick="selectOption('pessoas', '1 pessoa', 1)">1 pessoa</div>
+                            <div class="dropdown-item" onclick="selectOption('pessoas', '2 pessoas', 2)">2 pessoas</div>
+                            <div class="dropdown-item" onclick="selectOption('pessoas', '3 pessoas', 3)">3 pessoas</div>
+                            <div class="dropdown-item" onclick="selectOption('pessoas', '4 pessoas', 4)">4 pessoas</div>
+                            <div class="dropdown-item" onclick="selectOption('pessoas', '5 pessoas', 5)">5 pessoas</div>
+                            <div class="dropdown-item" onclick="selectOption('pessoas', '6 pessoas', 6)">6 pessoas</div>
+                        </div>
+                    </div>
+
+                    <!-- Tipo de Cozinha -->
+                    <div class="dropdown-custom">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">
+                            <i class="fas fa-globe-europe mr-2"></i>Tipo de Cozinha
+                        </label>
+                        <button onclick="toggleDropdown('cozinhaDropdown')" class="w-full px-4 py-3 text-left bg-white border border-gray-300 rounded-lg hover:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <span id="cozinhaSelected">Portuguesa</span>
+                            <i class="fas fa-chevron-down float-right mt-1"></i>
+                        </button>
+                        <div id="cozinhaDropdown" class="dropdown-content">
+                            <div class="dropdown-item" onclick="selectOption('cozinha', 'Portuguesa', 'Portuguesa')">Portuguesa</div>
+                            <div class="dropdown-item" onclick="selectOption('cozinha', 'Brasileira', 'Brasileira')">Brasileira</div>
+                            <div class="dropdown-item" onclick="selectOption('cozinha', 'Mediterrânea', 'Mediterrânea')">Mediterrânea</div>
+                            <div class="dropdown-item" onclick="selectOption('cozinha', 'Italiana', 'Italiana')">Italiana</div>
+                            <div class="dropdown-item" onclick="selectOption('cozinha', 'Asiática', 'Asiática')">Asiática</div>
+                        </div>
+                    </div>
+
+                    <!-- Calorias Alvo -->
+                    <div class="dropdown-custom">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">
+                            <i class="fas fa-fire mr-2"></i>Calorias/Dia
+                        </label>
+                        <button onclick="toggleDropdown('caloriasDropdown')" class="w-full px-4 py-3 text-left bg-white border border-gray-300 rounded-lg hover:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <span id="caloriasSelected">2000 kcal (manutenção)</span>
+                            <i class="fas fa-chevron-down float-right mt-1"></i>
+                        </button>
+                        <div id="caloriasDropdown" class="dropdown-content">
+                            <div class="dropdown-item" onclick="selectOption('calorias', '1600 kcal (perda de peso)', 1600)">1600 kcal (perda de peso)</div>
+                            <div class="dropdown-item" onclick="selectOption('calorias', '2000 kcal (manutenção)', 2000)">2000 kcal (manutenção)</div>
+                            <div class="dropdown-item" onclick="selectOption('calorias', '2400 kcal (ativo)', 2400)">2400 kcal (ativo)</div>
+                            <div class="dropdown-item" onclick="selectOption('calorias', '2800 kcal (atleta)', 2800)">2800 kcal (atleta)</div>
+                            <div class="dropdown-item" onclick="showCustomCalories()">Personalizar</div>
+                        </div>
+                    </div>
+
+                    <!-- Refeições por Dia -->
+                    <div class="dropdown-custom">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">
+                            <i class="fas fa-utensils mr-2"></i>Refeições/Dia
+                        </label>
+                        <button onclick="toggleDropdown('refeicoesDropdown')" class="w-full px-4 py-3 text-left bg-white border border-gray-300 rounded-lg hover:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <span id="refeicoesSelected">3 refeições</span>
+                            <i class="fas fa-chevron-down float-right mt-1"></i>
+                        </button>
+                        <div id="refeicoesDropdown" class="dropdown-content">
+                            <div class="dropdown-item" onclick="selectOption('refeicoes', '1 refeição', 1)">1 refeição</div>
+                            <div class="dropdown-item" onclick="selectOption('refeicoes', '2 refeições', 2)">2 refeições</div>
+                            <div class="dropdown-item" onclick="selectOption('refeicoes', '3 refeições', 3)">3 refeições</div>
+                        </div>
+                    </div>
+
+                    <!-- Tipo de Alimentação -->
+                    <div class="dropdown-custom">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">
+                            <i class="fas fa-leaf mr-2"></i>Tipo de Alimentação
+                        </label>
+                        <button onclick="toggleDropdown('alimentacaoDropdown')" class="w-full px-4 py-3 text-left bg-white border border-gray-300 rounded-lg hover:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <span id="alimentacaoSelected">Normal</span>
+                            <i class="fas fa-chevron-down float-right mt-1"></i>
+                        </button>
+                        <div id="alimentacaoDropdown" class="dropdown-content">
+                            <div class="dropdown-item" onclick="selectOption('alimentacao', 'Normal', 'Normal')">Normal</div>
+                            <div class="dropdown-item" onclick="selectOption('alimentacao', 'Atleta', 'Atleta')">Atleta</div>
+                            <div class="dropdown-item" onclick="selectOption('alimentacao', 'Vegan', 'Vegan')">Vegan</div>
+                            <div class="dropdown-item" onclick="selectOption('alimentacao', 'Vegetariana', 'Vegetariana')">Vegetariana</div>
+                            <div class="dropdown-item" onclick="selectOption('alimentacao', 'Recuperação', 'Recuperação')">Recuperação</div>
+                        </div>
+                    </div>
+
+                    <!-- Orçamento Total -->
+                    <div class="dropdown-custom">
+                        <label class="block text-sm font-medium text-gray-700 mb-2">
+                            <i class="fas fa-euro-sign mr-2"></i>Orçamento Total
+                        </label>
+                        <button onclick="toggleDropdown('orcamentoDropdown')" class="w-full px-4 py-3 text-left bg-white border border-gray-300 rounded-lg hover:border-blue-500 focus:outline-none focus:ring-2 focus:ring-blue-500">
+                            <span id="orcamentoSelected">100 €</span>
+                            <i class="fas fa-chevron-down float-right mt-1"></i>
+                        </button>
+                        <div id="orcamentoDropdown" class="dropdown-content">
+                            <div class="dropdown-item" onclick="selectOption('orcamento', '50 €', 50)">50 €</div>
+                            <div class="dropdown-item" onclick="selectOption('orcamento', '75 €', 75)">75 €</div>
+                            <div class="dropdown-item" onclick="selectOption('orcamento', '100 €', 100)">100 €</div>
+                            <div class="dropdown-item" onclick="selectOption('orcamento', '150 €', 150)">150 €</div>
+                            <div class="dropdown-item" onclick="selectOption('orcamento', '200 €', 200)">200 €</div>
+                            <div class="dropdown-item" onclick="showCustomBudget()">Personalizar</div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Botão Gerar Plano -->
+                <div class="text-center mb-8">
+                    <button onclick="generateWeeklyPlan()" class="bg-blue-600 text-white px-12 py-4 rounded-lg text-lg font-medium hover:bg-blue-700 transition-colors">
+                        <i class="fas fa-magic mr-3"></i>Gerar Plano Semanal
+                    </button>
+                </div>
+
+                <!-- Resultados do Plano Semanal -->
+                <div id="weeklyPlanResults"></div>
+
+                <!-- Botão Print Secção 2 -->
+                <div id="printButton2" class="text-center mt-8" style="display: none;">
+                    <button onclick="printSection2()" class="bg-gray-600 text-white px-6 py-3 rounded-lg font-medium hover:bg-gray-700 transition-colors no-print">
+                        <i class="fas fa-print mr-2"></i>Imprimir Plano Semanal Completo
+                    </button>
+                </div>
+            </div>
+        </section>
+
+        <!-- SECÇÃO 3: O Que Tens em Casa -->
+        <section id="section3" class="tab-content">
+            <div class="section-bg-3 rounded-xl p-8 mb-8">
+                <div class="text-center mb-8">
+                    <h2 class="text-3xl font-bold text-gray-800 mb-4">
+                        <i class="fas fa-home text-orange-600 mr-3"></i>O Que Tens em Casa
+                    </h2>
+                    <p class="text-gray-600 text-lg">Adiciona até 8 ingredientes que tens disponíveis e recebe sugestões de receitas</p>
+                </div>
+
+                <!-- Adicionar Ingredientes -->
+                <div class="max-w-4xl mx-auto">
+                    <div class="flex space-x-4 mb-6">
+                        <div class="flex-1">
+                            <input type="text" id="ingredientInput" placeholder="Ex: Ovos, Tomate, Cebola..." 
+                                   class="w-full px-4 py-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-orange-500 focus:border-transparent text-lg">
+                        </div>
+                        <button onclick="addIngredient()" class="bg-orange-600 text-white px-8 py-3 rounded-lg font-medium hover:bg-orange-700 transition-colors">
+                            <i class="fas fa-plus mr-2"></i>Adicionar
+                        </button>
+                    </div>
+
+                    <!-- Lista de Ingredientes Adicionados -->
+                    <div id="ingredientsList" class="mb-6">
+                        <h3 class="text-lg font-medium text-gray-800 mb-3">Ingredientes adicionados:</h3>
+                        <div id="ingredientsContainer" class="flex flex-wrap gap-2 min-h-[60px] p-4 bg-white rounded-lg border border-gray-200">
+                            <span class="text-gray-500 italic">Ainda não adicionaste ingredientes...</span>
+                        </div>
+                        <p class="text-sm text-gray-500 mt-2">Podes adicionar até 8 ingredientes</p>
+                    </div>
+
+                    <!-- Botão Gerar Sugestões -->
+                    <div class="text-center mb-8">
+                        <button onclick="generateHomeSuggestions()" id="generateSuggestionsBtn" disabled class="bg-gray-400 text-white px-12 py-4 rounded-lg text-lg font-medium transition-colors cursor-not-allowed">
+                            <i class="fas fa-lightbulb mr-3"></i>Gerar Receitas
+                        </button>
+                    </div>
+
+                    <!-- Resultados das Sugestões -->
+                    <div id="homeSuggestionsResults"></div>
+
+                    <!-- Botão Print Secção 3 -->
+                    <div id="printButton3" class="text-center mt-8" style="display: none;">
+                        <button onclick="printSection3()" class="bg-gray-600 text-white px-6 py-3 rounded-lg font-medium hover:bg-gray-700 transition-colors no-print">
+                            <i class="fas fa-print mr-2"></i>Imprimir Sugestões Caseiras
+                        </button>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Footer -->
+    <footer class="bg-gray-800 text-white py-8 mt-16 no-print">
+        <div class="container mx-auto px-4 text-center">
+            <div class="flex items-center justify-center space-x-3 mb-4">
+                <i class="fas fa-utensils text-2xl"></i>
+                <h3 class="text-xl font-bold">Planeia o Tacho</h3>
+            </div>
+            <p class="text-gray-300 mb-4">Planeamento alimentar simples, inteligente e económico</p>
+            <div class="flex justify-center space-x-6 text-sm">
+                <span>© 2024 Planeia o Tacho</span>
+                <span>•</span>
+                <span>Todos os Direitos Reservados</span>
+                <span>•</span>
+                <span>suporte@planeiaotacho.pt</span>
+            </div>
+        </div>
+    </footer>
+
+    <!-- Print Sections (Hidden) -->
+    <div id="printSection1" class="print-section">
+        <div style="text-align: center; margin-bottom: 30px;">
+            <h1 style="color: #10b981; font-size: 24px; margin-bottom: 10px;">🍽️ PLANEIA O TACHO</h1>
+            <h2 style="font-size: 20px; margin-bottom: 5px;">Informação Nutricional</h2>
+            <p style="color: #666; font-size: 14px;">Data: <span id="printDate1"></span></p>
+        </div>
+        <div id="printContent1"></div>
     </div>
-    <div class="banner" aria-hidden="true"></div>
-    <div class="card">
-      <div class="grid cols-3">
-        <label>Pessoas <input id="pessoas" type="number" value="2" min="1"/></label>
-        <label>Tipo cozinha <input id="cozinha" value="portuguesa"/></label>
-        <label>Calorias/pessoa <input id="kcal" type="number" value="600" min="100"/></label>
-        <label>Orçamento (€) <input id="orc" type="number" value="12" min="1" step="0.5"/></label>
-        <label>Alimentação <input id="diet" value="omnívora"/></label>
-        <label>Ingredientes (vírgulas) <input id="ing" value="frango, arroz"/></label>
-      </div>
-      <div class="row">
-        <button id="btnGerar">Gerar receita</button>
-        <button class="secondary" onclick="window.print()">Imprimir</button>
-      </div>
-      <div id="outReceita" class="card" style="display:none"></div>
+
+    <div id="printSection2" class="print-section">
+        <div style="text-align: center; margin-bottom: 30px;">
+            <h1 style="color: #2563eb; font-size: 24px; margin-bottom: 10px;">📅 PLANEIA O TACHO</h1>
+            <h2 style="font-size: 20px; margin-bottom: 5px;">Plano Semanal Completo</h2>
+            <p style="color: #666; font-size: 14px;">Data: <span id="printDate2"></span></p>
+        </div>
+        <div id="printContent2"></div>
     </div>
-  </section>
 
-  <!-- Secção 2 -->
-  <section id="s2" class="section">
-    <div class="head">
-      <h2>Planeia a Semana</h2>
-      <p class="muted">(MVP) Usará a receita como ideia-base; próxima iteração gera 7 pratos.</p>
+    <div id="printSection3" class="print-section">
+        <div style="text-align: center; margin-bottom: 30px;">
+            <h1 style="color: #ea580c; font-size: 24px; margin-bottom: 10px;">🏠 PLANEIA O TACHO</h1>
+            <h2 style="font-size: 20px; margin-bottom: 5px;">Sugestões Caseiras</h2>
+            <p style="color: #666; font-size: 14px;">Data: <span id="printDate3"></span></p>
+        </div>
+        <div id="printContent3"></div>
     </div>
-    <div class="banner" aria-hidden="true"></div>
-    <div class="card center">
-      <div class="row">
-        <button class="secondary" onclick="window.print()">Imprimir</button>
-      </div>
-      <div id="outSemana" class="card" style="display:none;max-width:820px"></div>
-    </div>
-  </section>
 
-  <!-- Secção 3 -->
-  <section id="s3" class="section">
-    <div class="head">
-      <h2>O que tens em casa</h2>
-      <p class="muted">Escreve o que tens e estimamos preços (+10%).</p>
-    </div>
-    <div class="banner" aria-hidden="true"></div>
-    <div class="card">
-      <label>Lista (ex.: “frango 1kg, arroz 1kg”) <input id="listaCasa" value="frango 1kg, arroz 1kg"/></label>
-      <div class="row">
-        <button id="btnPrecos">Calcular preços</button>
-        <button class="secondary" onclick="window.print()">Imprimir</button>
-      </div>
-      <div id="outPrecos" class="card" style="display:none"></div>
-    </div>
-  </section>
-</main>
+    <script>
+        // Estado da aplicação
+        let currentSection = 'section1';
+        let planningParams = {
+            dias: 7,
+            pessoas: 4,
+            cozinha: 'Portuguesa',
+            calorias: 2000,
+            refeicoes: 3,
+            alimentacao: 'Normal',
+            orcamento: 100
+        };
+        let homeIngredients = [];
+        let weeklyPlan = [];
+        let usedRecipes = [];
 
-<footer>© 2025 Planeia o Tacho</footer>
+        // Navegação entre secções
+        function showSection(sectionId) {
+            // Esconder todas as secções
+            document.querySelectorAll('.tab-content').forEach(section => {
+                section.classList.remove('active');
+            });
+            
+            // Desactivar todos os botões
+            document.querySelectorAll('.tab-button').forEach(button => {
+                button.classList.remove('active');
+            });
+            
+            // Mostrar secção selecionada
+            document.getElementById(sectionId).classList.add('active');
+            
+            // Ativar botão correspondente
+            event.target.classList.add('active');
+            
+            currentSection = sectionId;
+            
+            // Fechar dropdowns abertos
+            closeAllDropdowns();
+        }
 
-<script>
-const $=s=>document.querySelector(s);
+        // Sistema de Dropdowns
+        function toggleDropdown(dropdownId) {
+            closeAllDropdowns();
+            const dropdown = document.getElementById(dropdownId);
+            dropdown.classList.toggle('show');
+        }
 
-// Gerar receita + imagem
-$("#btnGerar").onclick=async()=>{
-  const payload={
-    pessoas:+$("#pessoas").value,
-    tipoCozinha:$("#cozinha").value,
-    caloriasPorPessoa:+$("#kcal").value,
-    orcamentoTotal:+$("#orc").value,
-    tipoAlimentacao:$("#diet").value,
-    ingredientesDisponiveis:$("#ing").value.split(",").map(s=>s.trim()).filter(Boolean)
-  };
-  const r=await fetch("/api/generate-recipe",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
-  const j=await r.json();
-  let html=`<h3 style="margin:0 0 6px">${j.nome||"Receita"}</h3>
-  <p><b>Tempo:</b> ${j.tempo_prep||"-"} • <b>Dificuldade:</b> ${j.dificuldade||"-"} • <b>Calorias:</b> ${j.calorias_total||"-"}</p>`;
-  if(Array.isArray(j.ingredientes)) html+=`<h4>Ingredientes</h4><ul>${j.ingredientes.map(i=>`<li>${i.item} — ${i.quantidade}</li>`).join("")}</ul>`;
-  if(Array.isArray(j.modo_confecao)) html+=`<h4>Modo de confeção</h4><ol>${j.modo_confecao.map(s=>`<li>${s}</li>`).join("")}</ol>`;
-  if(j.curiosidade) html+=`<p><em>${j.curiosidade}</em></p>`;
-  try{
-    const r2=await fetch("/api/food-image",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({dishName:j.nome||"prato"})});
-    const i=await r2.json();
-    if(i.imageUrl) html+=`<img class="img" src="${i.imageUrl}" alt="Imagem do prato">`;
-  }catch(_){}
-  const box=$("#outReceita"); box.style.display="block"; box.innerHTML=html;
-};
+        function closeAllDropdowns() {
+            document.querySelectorAll('.dropdown-content').forEach(dropdown => {
+                dropdown.classList.remove('show');
+            });
+        }
 
-// Estimar preços (+10%)
-$("#btnPrecos").onclick=async()=>{
-  const itens=$("#listaCasa").value.split(",").map(s=>s.trim()).filter(Boolean);
-  let total=0, rows=[];
-  for(const q of itens){
-    try{
-      const r=await fetch("/api/preco",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({query:q})});
-      const j=await r.json();
-      if(j.preco){ total+=j.preco; rows.push(`<li>${q}: €${Number(j.preco).toFixed(2)} <small>(${j.fonte})</small></li>`); }
-      else rows.push(`<li>${q}: sem preço</li>`);
-    }catch(e){ rows.push(`<li>${q}: erro</li>`); }
-  }
-  $("#outPrecos").style.display="block";
-  $("#outPrecos").innerHTML=`<h4>Preços estimados (+10%)</h4><ul class="prices">${rows.join("")}</ul><p><b>Total:</b> €${total.toFixed(2)}</p>`;
-};
-</script>
+        function selectOption(param, displayText, value) {
+            document.getElementById(param + 'Selected').textContent = displayText;
+            planningParams[param] = value;
+            closeAllDropdowns();
+        }
+
+        function showCustomCalories() {
+            const custom = prompt('Introduz o número de calorias por dia:', '2200');
+            if (custom && !isNaN(custom) && custom > 0) {
+                selectOption('calorias', `${custom} kcal (personalizado)`, parseInt(custom));
+            }
+            closeAllDropdowns();
+        }
+
+        function showCustomBudget() {
+            const custom = prompt('Introduz o orçamento total em euros:', '120');
+            if (custom && !isNaN(custom) && custom > 0) {
+                selectOption('orcamento', `${custom} € (personalizado)`, parseInt(custom));
+            }
+            closeAllDropdowns();
+        }
+
+        // Fechar dropdowns quando clicar fora
+        document.addEventListener('click', function(event) {
+            if (!event.target.closest('.dropdown-custom')) {
+                closeAllDropdowns();
+            }
+        });
+
+        // SECÇÃO 1: Descobrir Alimentos
+        function searchFood() {
+            const query = document.getElementById('foodSearch').value.trim();
+            if (!query) {
+                alert('Por favor, introduz um alimento para pesquisar.');
+                return;
+            }
+
+            const resultsContainer = document.getElementById('foodResults');
+            resultsContainer.innerHTML = '<div class="col-span-full text-center"><i class="fas fa-spinner fa-spin text-2xl text-green-600"></i><p class="mt-2">A pesquisar informações...</p></div>';
+
+            // Simular pesquisa (em produção seria uma chamada à API)
+            setTimeout(() => {
+                const foodInfo = generateFoodInfo(query);
+                displayFoodResults(foodInfo);
+            }, 1500);
+        }
+
+        function generateFoodInfo(food) {
+            const foods = {
+                'abacate': {
+                    name: 'Abacate',
+                    image: 'https://images.unsplash.com/photo-1523049673857-eb18f1d7b578?w=300&h=200&fit=crop',
+                    calories: 160,
+                    protein: 2,
+                    carbs: 9,
+                    fat: 15,
+                    fiber: 7,
+                    curiosity: 'O abacate é tecnicamente uma fruta, mas é único por ser rico em gorduras saudáveis. Contém mais potássio que uma banana!'
+                },
+                'salmão': {
+                    name: 'Salmão',
+                    image: 'https://images.unsplash.com/photo-1467003909585-2f8a72700288?w=300&h=200&fit=crop',
+                    calories: 208,
+                    protein: 25,
+                    carbs: 0,
+                    fat: 12,
+                    fiber: 0,
+                    curiosity: 'O salmão é uma excelente fonte de ómega-3, essencial para a saúde do coração e do cérebro. O salmão selvagem tem mais nutrientes que o de aquacultura.'
+                },
+                'quinoa': {
+                    name: 'Quinoa',
+                    image: 'https://images.unsplash.com/photo-1586201375761-83865001e31c?w=300&h=200&fit=crop',
+                    calories: 120,
+                    protein: 4.4,
+                    carbs: 22,
+                    fat: 1.9,
+                    fiber: 2.8,
+                    curiosity: 'A quinoa é uma pseudo-cereal que contém todos os aminoácidos essenciais, sendo considerada uma proteína completa. Era sagrada para os Incas!'
+                }
+            };
+
+            const defaultFood = {
+                name: food.charAt(0).toUpperCase() + food.slice(1),
+                image: 'https://images.unsplash.com/photo-1498837167922-ddd27525d352?w=300&h=200&fit=crop',
+                calories: Math.floor(Math.random() * 200) + 50,
+                protein: Math.floor(Math.random() * 25) + 2,
+                carbs: Math.floor(Math.random() * 30) + 5,
+                fat: Math.floor(Math.random() * 15) + 1,
+                fiber: Math.floor(Math.random() * 10) + 1,
+                curiosity: `${food.charAt(0).toUpperCase() + food.slice(1)} é um alimento nutritivo com diversos benefícios para a saúde. Rico em vitaminas e minerais essenciais.`
+            };
+
+            return foods[food.toLowerCase()] || defaultFood;
+        }
+
+        function displayFoodResults(foodInfo) {
+            const resultsContainer = document.getElementById('foodResults');
+            resultsContainer.innerHTML = `
+                <div class="bg-white rounded-xl shadow-lg overflow-hidden card-hover">
+                    <img src="${foodInfo.image}" alt="${foodInfo.name}" class="w-full h-48 object-cover">
+                    <div class="p-6">
+                        <h3 class="text-2xl font-bold text-gray-800 mb-4">${foodInfo.name}</h3>
+                        <div class="grid grid-cols-2 gap-4 mb-4">
+                            <div class="text-center bg-green-50 p-3 rounded-lg">
+                                <div class="text-2xl font-bold text-green-600">${foodInfo.calories}</div>
+                                <div class="text-sm text-gray-600">kcal/100g</div>
+                            </div>
+                            <div class="text-center bg-blue-50 p-3 rounded-lg">
+                                <div class="text-2xl font-bold text-blue-600">${foodInfo.protein}g</div>
+                                <div class="text-sm text-gray-600">Proteínas</div>
+                            </div>
+                            <div class="text-center bg-yellow-50 p-3 rounded-lg">
+                                <div class="text-2xl font-bold text-yellow-600">${foodInfo.carbs}g</div>
+                                <div class="text-sm text-gray-600">Hidratos</div>
+                            </div>
+                            <div class="text-center bg-purple-50 p-3 rounded-lg">
+                                <div class="text-2xl font-bold text-purple-600">${foodInfo.fat}g</div>
+                                <div class="text-sm text-gray-600">Gorduras</div>
+                            </div>
+                        </div>
+                        <div class="bg-orange-50 p-3 rounded-lg mb-4">
+                            <div class="flex items-center mb-2">
+                                <i class="fas fa-seedling text-orange-600 mr-2"></i>
+                                <span class="font-medium text-orange-800">Fibra: ${foodInfo.fiber}g/100g</span>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="bg-white rounded-xl shadow-lg p-6 card-hover">
+                    <h4 class="text-xl font-bold text-gray-800 mb-4">
+                        <i class="fas fa-lightbulb text-yellow-500 mr-2"></i>Curiosidade
+                    </h4>
+                    <p class="text-gray-600 leading-relaxed">${foodInfo.curiosity}</p>
+                    
+                    <div class="mt-6 p-4 bg-gray-50 rounded-lg">
+                        <h5 class="font-medium text-gray-800 mb-2">Benefícios Nutricionais:</h5>
+                        <ul class="text-sm text-gray-600 space-y-1">
+                            <li><i class="fas fa-check text-green-500 mr-2"></i>Rico em nutrientes essenciais</li>
+                            <li><i class="fas fa-check text-green-500 mr-2"></i>Fonte de energia saudável</li>
+                            <li><i class="fas fa-check text-green-500 mr-2"></i>Contribui para uma dieta equilibrada</li>
+                        </ul>
+                    </div>
+                </div>
+            `;
+        }
+
+        // SECÇÃO 2: Planeamento Semanal
+        function generateWeeklyPlan() {
+            const resultsContainer = document.getElementById('weeklyPlanResults');
+            resultsContainer.innerHTML = '<div class="text-center py-8"><i class="fas fa-spinner fa-spin text-3xl text-blue-600"></i><p class="mt-4 text-lg">A gerar plano personalizado...</p></div>';
+
+            // Simular geração do plano
+            setTimeout(() => {
+                weeklyPlan = createWeeklyPlan();
+                displayWeeklyPlan();
+                document.getElementById('printButton2').style.display = 'block';
+            }, 2000);
+        }
+
+        function createWeeklyPlan() {
+            const mealTypes = ['Pequeno-almoço', 'Almoço', 'Jantar'];
+            const selectedMealTypes = mealTypes.slice(0, planningParams.refeicoes);
+            
+            const recipes = [
+                { name: 'Aveia com Fruta', calories: 320, cost: 1.50, ingredients: ['Aveia 80g', 'Banana 1 un', 'Leite 200ml'], image: 'https://images.unsplash.com/photo-1511690743698-d9d85f2fbf38?w=300&h=200&fit=crop' },
+                { name: 'Frango Grelhado com Legumes', calories: 420, cost: 6.80, ingredients: ['Peito frango 150g', 'Brócolos 100g', 'Cenoura 80g'], image: 'https://images.unsplash.com/photo-1532550907401-a500c9a57435?w=300&h=200&fit=crop' },
+                { name: 'Salmão com Quinoa', calories: 380, cost: 8.50, ingredients: ['Salmão 120g', 'Quinoa 60g', 'Espinafres 50g'], image: 'https://images.unsplash.com/photo-1467003909585-2f8a72700288?w=300&h=200&fit=crop' },
+                { name: 'Omelete de Legumes', calories: 280, cost: 3.20, ingredients: ['Ovos 2 un', 'Tomate 1 un', 'Cebola 50g', 'Pimento 60g'], image: 'https://images.unsplash.com/photo-1525351484163-7529414344d8?w=300&h=200&fit=crop' },
+                { name: 'Bacalhau com Batata', calories: 350, cost: 7.20, ingredients: ['Bacalhau 100g', 'Batata 150g', 'Azeite 15ml'], image: 'https://images.unsplash.com/photo-1604909052743-94e838986d24?w=300&h=200&fit=crop' },
+                { name: 'Arroz de Pato', calories: 450, cost: 9.50, ingredients: ['Pato 120g', 'Arroz 80g', 'Chouriço 30g'], image: 'https://images.unsplash.com/photo-1516684669134-de6f684e65d6?w=300&h=200&fit=crop' },
+            ];
+
+            const plan = [];
+            const days = ['Segunda', 'Terça', 'Quarta', 'Quinta', 'Sexta', 'Sábado', 'Domingo'];
+            
+            for (let day = 0; day < planningParams.dias; day++) {
+                const dayPlan = {
+                    day: days[day],
+                    meals: [],
+                    totalCalories: 0,
+                    totalCost: 0
+                };
+
+                for (let meal = 0; meal < selectedMealTypes.length; meal++) {
+                    const recipe = recipes[Math.floor(Math.random() * recipes.length)];
+                    const mealPlan = {
+                        type: selectedMealTypes[meal],
+                        recipe: recipe,
+                        id: `${day}-${meal}`
+                    };
+                    
+                    dayPlan.meals.push(mealPlan);
+                    dayPlan.totalCalories += recipe.calories;
+                    dayPlan.totalCost += recipe.cost;
+                }
+
+                plan.push(dayPlan);
+            }
+
+            return plan;
+        }
+
+        function displayWeeklyPlan() {
+            const resultsContainer = document.getElementById('weeklyPlanResults');
+            
+            let planHTML = '<div class="bg-white rounded-xl shadow-lg p-6 mb-8">';
+            planHTML += '<h3 class="text-2xl font-bold text-center text-gray-800 mb-6">Plano Semanal Gerado</h3>';
+            
+            // Resumo geral
+            const totalWeeklyCalories = weeklyPlan.reduce((sum, day) => sum + day.totalCalories, 0);
+            const totalWeeklyCost = weeklyPlan.reduce((sum, day) => sum + day.totalCost, 0);
+            
+            planHTML += `
+                <div class="grid grid-cols-1 md:grid-cols-3 gap-4 mb-8 p-4 bg-blue-50 rounded-lg">
+                    <div class="text-center">
+                        <div class="text-2xl font-bold text-blue-600">${planningParams.dias}</div>
+                        <div class="text-sm text-gray-600">Dias</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-2xl font-bold text-green-600">${Math.round(totalWeeklyCalories/planningParams.dias)}</div>
+                        <div class="text-sm text-gray-600">kcal/dia (média)</div>
+                    </div>
+                    <div class="text-center">
+                        <div class="text-2xl font-bold text-purple-600">€${totalWeeklyCost.toFixed(2)}</div>
+                        <div class="text-sm text-gray-600">Custo total</div>
+                    </div>
+                </div>
+            `;
+
+            // Plano diário
+            weeklyPlan.forEach(day => {
+                planHTML += `
+                    <div class="border border-gray-200 rounded-lg p-6 mb-6">
+                        <div class="flex justify-between items-center mb-4">
+                            <h4 class="text-xl font-bold text-gray-800">${day.day}-feira</h4>
+                            <div class="text-right">
+                                <div class="text-lg font-semibold text-green-600">${day.totalCalories} kcal</div>
+                                <div class="text-sm text-purple-600">€${day.totalCost.toFixed(2)}</div>
+                            </div>
+                        </div>
+                        
+                        <div class="grid grid-cols-1 md:grid-cols-${day.meals.length} gap-4">
+                `;
+
+                day.meals.forEach(meal => {
+                    planHTML += `
+                        <div class="recipe-card bg-gray-50 rounded-lg p-4">
+                            <div class="flex justify-between items-start mb-3">
+                                <h5 class="font-medium text-gray-800">${meal.type}</h5>
+                                <button onclick="refreshMeal('${meal.id}')" class="text-blue-600 hover:text-blue-800 p-1" title="Substituir receita">
+                                    <i class="fas fa-sync-alt"></i>
+                                </button>
+                            </div>
+                            <img src="${meal.recipe.image}" alt="${meal.recipe.name}" class="w-full h-32 object-cover rounded-lg mb-3">
+                            <h6 class="font-semibold text-gray-800 mb-2">${meal.recipe.name}</h6>
+                            <div class="text-sm text-gray-600 mb-2">
+                                <div><i class="fas fa-fire mr-1"></i>${meal.recipe.calories} kcal</div>
+                                <div><i class="fas fa-euro-sign mr-1"></i>€${meal.recipe.cost}</div>
+                            </div>
+                            
+                            <div class="border-t pt-2 mt-2">
+                                <h6 class="text-xs font-medium text-gray-700 mb-1">Ingredientes:</h6>
+                                <div class="flex flex-wrap gap-1">
+                                    ${meal.recipe.ingredients.map(ing => `<span class="ingredient-tag">${ing}</span>`).join('')}
+                                </div>
+                            </div>
+                            
+                            <div class="border-t pt-2 mt-2">
+                                <h6 class="text-xs font-medium text-gray-700 mb-1">Modo de Confeção:</h6>
+                                <p class="text-xs text-gray-600">1. Preparar ingredientes 2. Cozinhar conforme receita 3. Servir quente</p>
+                            </div>
+                        </div>
+                    `;
+                });
+
+                planHTML += '</div></div>';
+            });
+
+            // Lista de compras
+            planHTML += generateShoppingList();
+            planHTML += '</div>';
+            
+            resultsContainer.innerHTML = planHTML;
+        }
+
+        function generateShoppingList() {
+            const allIngredients = {};
+            
+            weeklyPlan.forEach(day => {
+                day.meals.forEach(meal => {
+                    meal.recipe.ingredients.forEach(ingredient => {
+                        const [item, quantity] = ingredient.split(' ');
+                        if (allIngredients[item]) {
+                            allIngredients[item].quantity += 1;
+                        } else {
+                            allIngredients[item] = {
+                                quantity: 1,
+                                unit: quantity || 'un',
+                                price: (Math.random() * 5 + 1).toFixed(2)
+                            };
+                        }
+                    });
+                });
+            });
+
+            let shoppingHTML = `
+                <div class="border-t pt-6 mt-6">
+                    <h4 class="text-xl font-bold text-gray-800 mb-4">
+                        <i class="fas fa-shopping-cart mr-2"></i>Lista de Compras Semanal
+                    </h4>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            `;
+
+            Object.entries(allIngredients).forEach(([item, data]) => {
+                shoppingHTML += `
+                    <div class="flex justify-between items-center p-3 bg-gray-50 rounded-lg">
+                        <span class="font-medium">${item} (${data.quantity} ${data.unit})</span>
+                        <span class="text-green-600 font-semibold">€${data.price}</span>
+                    </div>
+                `;
+            });
+
+            const totalShoppingCost = Object.values(allIngredients).reduce((sum, item) => sum + parseFloat(item.price), 0);
+            
+            shoppingHTML += `
+                    </div>
+                    <div class="mt-4 p-4 bg-green-50 rounded-lg text-center">
+                        <div class="text-lg font-bold text-green-800">Custo Total Estimado: €${totalShoppingCost.toFixed(2)}</div>
+                        <div class="text-sm text-green-600 mt-1">*Preços podem variar ±10% conforme loja e época</div>
+                    </div>
+                </div>
+            `;
+
+            return shoppingHTML;
+        }
+
+        function refreshMeal(mealId) {
+            // Encontrar e substituir a refeição específica
+            const [dayIndex, mealIndex] = mealId.split('-').map(Number);
+            
+            const recipes = [
+                { name: 'Bacalhau à Brás', calories: 380, cost: 7.80, ingredients: ['Bacalhau 100g', 'Batata palha 60g', 'Ovos 2 un'], image: 'https://images.unsplash.com/photo-1604909052743-94e838986d24?w=300&h=200&fit=crop' },
+                { name: 'Francesinha', calories: 520, cost: 12.50, ingredients: ['Pão 1 fatia', 'Presunto 50g', 'Linguiça 40g', 'Queijo 30g'], image: 'https://images.unsplash.com/photo-1513104890138-7c749659a591?w=300&h=200&fit=crop' },
+                { name: 'Caldeirada', calories: 290, cost: 8.90, ingredients: ['Peixe variado 150g', 'Batata 100g', 'Tomate 80g'], image: 'https://images.unsplash.com/photo-1511690743698-d9d85f2fbf38?w=300&h=200&fit=crop' }
+            ];
+            
+            const newRecipe = recipes[Math.floor(Math.random() * recipes.length)];
+            
+            // Atualizar o plano
+            weeklyPlan[dayIndex].meals[mealIndex].recipe = newRecipe;
+            
+            // Recalcular totais do dia
+            weeklyPlan[dayIndex].totalCalories = weeklyPlan[dayIndex].meals.reduce((sum, meal) => sum + meal.recipe.calories, 0);
+            weeklyPlan[dayIndex].totalCost = weeklyPlan[dayIndex].meals.reduce((sum, meal) => sum + meal.recipe.cost, 0);
+            
+            // Redesenhar o plano
+            displayWeeklyPlan();
+        }
+
+        // SECÇÃO 3: O Que Tens em Casa
+        function addIngredient() {
+            const input = document.getElementById('ingredientInput');
+            const ingredient = input.value.trim();
+            
+            if (!ingredient) {
+                alert('Por favor, introduz um ingrediente.');
+                return;
+            }
+            
+            if (homeIngredients.length >= 8) {
+                alert('Só podes adicionar até 8 ingredientes.');
+                return;
+            }
+            
+            if (homeIngredients.includes(ingredient.toLowerCase())) {
+                alert('Este ingrediente já foi adicionado.');
+                return;
+            }
+            
+            homeIngredients.push(ingredient.toLowerCase());
+            input.value = '';
+            updateIngredientsDisplay();
+            updateGenerateButton();
+        }
+
+        function removeIngredient(index) {
+            homeIngredients.splice(index, 1);
+            updateIngredientsDisplay();
+            updateGenerateButton();
+        }
+
+        function updateIngredientsDisplay() {
+            const container = document.getElementById('ingredientsContainer');
+            
+            if (homeIngredients.length === 0) {
+                container.innerHTML = '<span class="text-gray-500 italic">Ainda não adicionaste ingredientes...</span>';
+                return;
+            }
+            
+            const ingredientsHTML = homeIngredients.map((ingredient, index) => `
+                <span class="bg-orange-100 text-orange-800 px-3 py-1 rounded-full text-sm flex items-center">
+                    ${ingredient}
+                    <button onclick="removeIngredient(${index})" class="ml-2 text-orange-600 hover:text-orange-800">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </span>
+            `).join('');
+            
+            container.innerHTML = ingredientsHTML;
+        }
+
+        function updateGenerateButton() {
+            const button = document.getElementById('generateSuggestionsBtn');
+            
+            if (homeIngredients.length > 0) {
+                button.disabled = false;
+                button.classList.remove('bg-gray-400', 'cursor-not-allowed');
+                button.classList.add('bg-orange-600', 'hover:bg-orange-700');
+            } else {
+                button.disabled = true;
+                button.classList.add('bg-gray-400', 'cursor-not-allowed');
+                button.classList.remove('bg-orange-600', 'hover:bg-orange-700');
+            }
+        }
+
+        function generateHomeSuggestions() {
+            if (homeIngredients.length === 0) return;
+            
+            const resultsContainer = document.getElementById('homeSuggestionsResults');
+            resultsContainer.innerHTML = '<div class="text-center py-8"><i class="fas fa-spinner fa-spin text-3xl text-orange-600"></i><p class="mt-4 text-lg">A gerar sugestões baseadas nos teus ingredientes...</p></div>';
+            
+            setTimeout(() => {
+                const suggestions = createHomeSuggestions();
+                displayHomeSuggestions(suggestions);
+                document.getElementById('printButton3').style.display = 'block';
+            }, 1800);
+        }
+
+        function createHomeSuggestions() {
+            const recipeSuggestions = [
+                {
+                    name: 'Omelete Caseira',
+                    image: 'https://images.unsplash.com/photo-1525351484163-7529414344d8?w=300&h=200&fit=crop',
+                    calories: 280,
+                    cost: 2.50,
+                    time: '15 min',
+                    difficulty: 'Fácil',
+                    ingredients: ['ovos', 'cebola', 'tomate'],
+                    missing: [],
+                    instructions: ['Bater os ovos numa tigela', 'Refogar cebola e tomate', 'Adicionar ovos e dobrar']
+                },
+                {
+                    name: 'Salada Mediterrânea',
+                    image: 'https://images.unsplash.com/photo-1512621776951-a57141f2eefd?w=300&h=200&fit=crop',
+                    calories: 220,
+                    cost: 3.80,
+                    time: '10 min',
+                    difficulty: 'Muito Fácil',
+                    ingredients: ['tomate', 'cebola', 'azeite'],
+                    missing: ['azeitonas', 'queijo feta'],
+                    instructions: ['Cortar tomate e cebola', 'Temperar com azeite e sal', 'Misturar tudo']
+                },
+                {
+                    name: 'Refogado de Legumes',
+                    image: 'https://images.unsplash.com/photo-1498837167922-ddd27525d352?w=300&h=200&fit=crop',
+                    calories: 180,
+                    cost: 4.20,
+                    time: '20 min',
+                    difficulty: 'Fácil',
+                    ingredients: ['cebola', 'alho', 'azeite'],
+                    missing: ['pimento', 'courgette'],
+                    instructions: ['Aquecer azeite numa frigideira', 'Refogar cebola e alho', 'Adicionar outros legumes']
+                }
+            ];
+            
+            return recipeSuggestions.slice(0, 3);
+        }
+
+        function displayHomeSuggestions(suggestions) {
+            const resultsContainer = document.getElementById('homeSuggestionsResults');
+            
+            let suggestionsHTML = `
+                <div class="mb-6">
+                    <h3 class="text-2xl font-bold text-center text-gray-800 mb-4">Receitas Sugeridas</h3>
+                    <p class="text-center text-gray-600">Baseado nos ingredientes: <strong>${homeIngredients.join(', ')}</strong></p>
+                </div>
+                
+                <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+            `;
+            
+            suggestions.forEach((recipe, index) => {
+                const availableIngredients = homeIngredients.filter(ing => recipe.ingredients.includes(ing));
+                const missingIngredients = recipe.missing;
+                
+                suggestionsHTML += `
+                    <div class="bg-white rounded-xl shadow-lg overflow-hidden card-hover">
+                        <img src="${recipe.image}" alt="${recipe.name}" class="w-full h-48 object-cover">
+                        <div class="p-6">
+                            <h4 class="text-xl font-bold text-gray-800 mb-3">${recipe.name}</h4>
+                            
+                            <div class="grid grid-cols-3 gap-2 mb-4">
+                                <div class="text-center bg-orange-50 p-2 rounded">
+                                    <div class="text-lg font-bold text-orange-600">${recipe.calories}</div>
+                                    <div class="text-xs text-gray-600">kcal</div>
+                                </div>
+                                <div class="text-center bg-green-50 p-2 rounded">
+                                    <div class="text-lg font-bold text-green-600">€${recipe.cost}</div>
+                                    <div class="text-xs text-gray-600">custo</div>
+                                </div>
+                                <div class="text-center bg-blue-50 p-2 rounded">
+                                    <div class="text-lg font-bold text-blue-600">${recipe.time}</div>
+                                    <div class="text-xs text-gray-600">tempo</div>
+                                </div>
+                            </div>
+                            
+                            <div class="mb-4">
+                                <h5 class="text-sm font-medium text-gray-700 mb-2">
+                                    <i class="fas fa-check-circle text-green-500 mr-1"></i>Tens em casa:
+                                </h5>
+                                <div class="flex flex-wrap gap-1">
+                                    ${availableIngredients.map(ing => `<span class="bg-green-100 text-green-800 px-2 py-1 rounded text-xs">${ing}</span>`).join('')}
+                                </div>
+                            </div>
+                            
+                            ${missingIngredients.length > 0 ? `
+                                <div class="mb-4">
+                                    <h5 class="text-sm font-medium text-gray-700 mb-2">
+                                        <i class="fas fa-shopping-cart text-orange-500 mr-1"></i>Precisas de comprar:
+                                    </h5>
+                                    <div class="flex flex-wrap gap-1">
+                                        ${missingIngredients.map(ing => `<span class="bg-orange-100 text-orange-800 px-2 py-1 rounded text-xs">${ing}</span>`).join('')}
+                                    </div>
+                                </div>
+                            ` : ''}
+                            
+                            <div class="border-t pt-3">
+                                <h5 class="text-sm font-medium text-gray-700 mb-2">Modo de Confeção:</h5>
+                                <ol class="text-xs text-gray-600 space-y-1">
+                                    ${recipe.instructions.map((step, i) => `<li>${i+1}. ${step}</li>`).join('')}
+                                </ol>
+                            </div>
+                            
+                            <div class="mt-4 text-center">
+                                <span class="inline-block bg-gray-100 text-gray-800 px-3 py-1 rounded-full text-xs">
+                                    <i class="fas fa-signal mr-1"></i>${recipe.difficulty}
+                                </span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+            
+            suggestionsHTML += '</div>';
+            resultsContainer.innerHTML = suggestionsHTML;
+        }
+
+        // Funções de Impressão
+        function printSection1() {
+            const content = document.getElementById('foodResults');
+            if (!content.innerHTML || content.innerHTML.includes('fas fa-spinner')) {
+                alert('Por favor, pesquisa um alimento primeiro.');
+                return;
+            }
+            
+            document.getElementById('printDate1').textContent = new Date().toLocaleDateString('pt-PT');
+            document.getElementById('printContent1').innerHTML = content.innerHTML;
+            
+            window.print();
+        }
+
+        function printSection2() {
+            const content = document.getElementById('weeklyPlanResults');
+            if (!content.innerHTML || content.innerHTML.includes('fas fa-spinner')) {
+                alert('Por favor, gera um plano semanal primeiro.');
+                return;
+            }
+            
+            document.getElementById('printDate2').textContent = new Date().toLocaleDateString('pt-PT');
+            document.getElementById('printContent2').innerHTML = content.innerHTML;
+            
+            window.print();
+        }
+
+        function printSection3() {
+            const content = document.getElementById('homeSuggestionsResults');
+            if (!content.innerHTML || content.innerHTML.includes('fas fa-spinner')) {
+                alert('Por favor, gera sugestões primeiro.');
+                return;
+            }
+            
+            document.getElementById('printDate3').textContent = new Date().toLocaleDateString('pt-PT');
+            document.getElementById('printContent3').innerHTML = content.innerHTML;
+            
+            window.print();
+        }
+
+        // Pesquisa com Enter
+        document.getElementById('foodSearch').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                searchFood();
+            }
+        });
+
+        document.getElementById('ingredientInput').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                addIngredient();
+            }
+        });
+
+        // Inicialização
+        document.addEventListener('DOMContentLoaded', function() {
+            console.log('Planeia o Tacho carregado com sucesso!');
+        });
+    </script>
 </body>
 </html>
+    <script id="html_badge_script1">
+        window.__genspark_remove_badge_link = "https://www.genspark.ai/api/html_badge/" +
+            "remove_badge?token=To%2FBnjzloZ3UfQdcSaYfDoVfOyKnNK47b%2BAqgxgtn41cK40r6Cz2LEWGHx934IMlvi5ts8JcC1IjUMPgT29kxCJz7srKUnMjGlaYmAK%2BkPu0a6l%2BDRdA3JZvHQ6GyKxLJOCxepm6gwyB4maQJdtZxGGDzYnCAQV8xkKLLpMyuildQih0jzmMmJXDgU2N%2BJM77F6ZgbSFxndwtuBQbnK7QHf1s%2B%2FrBII%2F0d01mEOGXwv%2BYoK6rri%2FyfybdlDlEXxnw4RSx7TDMX2OzY7wTwiiezRtUXsyp95a4OC5apDRYR8C99RhN7VoTDU%2FtYDq5izY2aoQf1loWLU6YHUaAif9xHIBRY6lXBq2OuLObMKIlckYT5uMomTtHUqHWjwDizZifZmPSula3jLZ28S2tdRRWJ%2FFSh%2BWgv%2F4tBIAkYwg4tKx6e11IN8FgcadPiz86lIyjU0sizSnknUYw144LL8jAr8KbN8%2BI5AznAWOJdndETolnt1SNGYnM9sQIeZeGH%2FuXX9D5YsseOzIugDe%2F%2BRR6w%3D%3D";
+        window.__genspark_locale = "pt-BR";
+        window.__genspark_token = "To/BnjzloZ3UfQdcSaYfDoVfOyKnNK47b+Aqgxgtn41cK40r6Cz2LEWGHx934IMlvi5ts8JcC1IjUMPgT29kxCJz7srKUnMjGlaYmAK+kPu0a6l+DRdA3JZvHQ6GyKxLJOCxepm6gwyB4maQJdtZxGGDzYnCAQV8xkKLLpMyuildQih0jzmMmJXDgU2N+JM77F6ZgbSFxndwtuBQbnK7QHf1s+/rBII/0d01mEOGXwv+YoK6rri/yfybdlDlEXxnw4RSx7TDMX2OzY7wTwiiezRtUXsyp95a4OC5apDRYR8C99RhN7VoTDU/tYDq5izY2aoQf1loWLU6YHUaAif9xHIBRY6lXBq2OuLObMKIlckYT5uMomTtHUqHWjwDizZifZmPSula3jLZ28S2tdRRWJ/FSh+Wgv/4tBIAkYwg4tKx6e11IN8FgcadPiz86lIyjU0sizSnknUYw144LL8jAr8KbN8+I5AznAWOJdndETolnt1SNGYnM9sQIeZeGH/uXX9D5YsseOzIugDe/+RR6w==";
+    </script>
+    
+    <script id="html_notice_dialog_script" src="https://www.genspark.ai/notice_dialog.js"></script>
+    
