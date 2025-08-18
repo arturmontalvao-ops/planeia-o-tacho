@@ -1,7 +1,14 @@
 {
-  "name": "planeia-o-tacho",
+  "name": "boamesa",
+  "version": "1.0.0",
+  "description": "Landing page e APIs serverless para o projeto Boa Mesa",
+  "author": "Artur",
   "private": true,
-  "type": "module",
-  "engines": { "node": ">=18" },
-  "scripts": { "start": "node" }
+  "scripts": {
+    "dev": "vercel dev",
+    "start": "vercel dev",
+    "build": "echo 'Nada para compilar - projeto só com APIs e HTML'"
+  },
+  "dependencies": {},
+  "license": "MIT"
 }
