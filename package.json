@@ -1,0 +1,7 @@
+{
+  "name": "planeia-o-tacho",
+  "private": true,
+  "type": "module",
+  "engines": { "node": ">=18" },
+  "scripts": { "start": "node" }
+}
