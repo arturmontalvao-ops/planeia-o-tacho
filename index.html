@@ -1,112 +1,842 @@
-<!DOCTYPE html><html lang="pt"><head>
-<meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
-<title>Planeia o Tacho</title>
-<style>
- body{margin:0;font-family:Arial,sans-serif;background:#fafafa;color:#333}
- header{position:sticky;top:0;background:#000;color:#fff;padding:16px;text-align:center}
- section{padding:48px 16px;max-width:980px;margin:auto}
- h2{margin:0 0 12px}
- .card{background:#fff;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,.08);padding:16px;margin-top:16px}
- label{display:block;margin:.4rem 0}
- input,button{padding:.6rem;border:1px solid #ddd;border-radius:6px}
- button{background:#111;color:#fff;border:none;cursor:pointer}
- button.secondary{background:#666}
- .grid{display:grid;gap:12px}
- @media(min-width:720px){.grid{grid-template-columns:repeat(3,1fr)}}
- #s1{background:linear-gradient(180deg,#fde7e7,#fff)}
- #s2{background:linear-gradient(180deg,#e6f3ff,#fff)}
- #s3{background:linear-gradient(180deg,#e9f9ee,#fff)}
- .img{max-width:100%;border-radius:8px;margin-top:10px}
- .row{display:flex;gap:8px;flex-wrap:wrap}
- .prices li{margin:.2rem 0}
-</style>
-</head><body>
-<header>Planeia o Tacho</header>
+<!DOCTYPE html>
+<html lang="pt">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Planeia o Tacho - Serverless Edition</title>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/@fortawesome/fontawesome-free@6.4.0/css/all.min.css">
+    <style>
+        .gradient-bg { background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); }
+        .section-1 { background: linear-gradient(135deg, #a8e6cf 0%, #dcedc8 100%); }
+        .section-2 { background: linear-gradient(135deg, #4fc3f7 0%, #29b6f6 100%); }
+        .section-3 { background: linear-gradient(135deg, #ffb74d 0%, #ff9800 100%); }
+        .card-hover { transition: all 0.3s ease; }
+        .card-hover:hover { transform: translateY(-5px); box-shadow: 0 20px 25px -5px rgba(0, 0, 0, 0.1); }
+        .recipe-card { min-height: 400px; }
+        .ingredient-tag { background: #e8f5e8; color: #2e7d32; }
+        .loading { animation: spin 1s linear infinite; }
+        @keyframes spin { 0% { transform: rotate(0deg); } 100% { transform: rotate(360deg); } }
+        .fade-in { animation: fadeIn 0.5s ease-in; }
+        @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
+         { .no-print { display: none !important; } }
+    </style>
+</head>
+<body class="bg-gray-50 font-sans">
 
-<section id="s1">
-  <h2>Descobre Alimentos e Pratos</h2>
-  <p>Gera uma receita com IA e vê a imagem do prato.</p>
-  <div class="card">
-    <div class="grid">
-      <label>Pessoas <input id="pessoas" type="number" value="2"/></label>
-      <label>Tipo cozinha <input id="cozinha" value="portuguesa"/></label>
-      <label>Calorias/pessoa <input id="kcal" type="number" value="600"/></label>
-      <label>Orçamento (€) <input id="orc" type="number" value="12"/></label>
-      <label>Alimentação <input id="diet" value="omnívora"/></label>
-      <label>Ingredientes (vírgulas) <input id="ing" value="frango, arroz"/></label>
-    </div>
-    <div class="row">
-      <button id="btnGerar">Gerar receita</button>
-      <button class="secondary" onclick="window.print()">Imprimir</button>
-    </div>
-    <div id="outReceita" class="card" style="display:none"></div>
-  </div>
-</section>
+    <!-- Header -->
+    <header class="gradient-bg text-white py-6">
+        <div class="container mx-auto px-4">
+            <div class="flex items-center justify-between">
+                <div class="flex items-center space-x-3">
+                    <i class="fas fa-utensils text-3xl"></i>
+                    <h1 class="text-3xl font-bold">Planeia o Tacho</h1>
+                </div>
+                <div class="text-sm">
+                    <i class="fas fa-robot mr-2"></i>
+                    Powered by AI
+                </div>
+            </div>
+            <p class="text-center mt-4 text-lg">Planeamento alimentar inteligente com IA</p>
+        </div>
+    </header>
 
-<section id="s2">
-  <h2>Planeia a Semana</h2>
-  <p>(MVP) Usa a receita como ideia-base. Iteração futura gera 7 pratos.</p>
-  <div class="row">
-    <button class="secondary" onclick="window.print()">Imprimir</button>
-  </div>
-  <div id="outSemana" class="card" style="display:none"></div>
-</section>
+    <!-- Navigation -->
+    <nav class="bg-white shadow-md sticky top-0 z-50">
+        <div class="container mx-auto px-4">
+            <div class="flex justify-center space-x-8 py-4">
+                <button onclick="showSection(1)" id="nav-1" class="nav-btn px-6 py-2 rounded-lg bg-green-500 text-white">
+                    <i class="fas fa-search mr-2"></i>Descobrir Alimentos
+                </button>
+                <button onclick="showSection(2)" id="nav-2" class="nav-btn px-6 py-2 rounded-lg bg-gray-200">
+                    <i class="fas fa-calendar-alt mr-2"></i>Planeamento Semanal
+                </button>
+                <button onclick="showSection(3)" id="nav-3" class="nav-btn px-6 py-2 rounded-lg bg-gray-200">
+                    <i class="fas fa-home mr-2"></i>O Que Tens em Casa
+                </button>
+            </div>
+        </div>
+    </nav>
 
-<section id="s3">
-  <h2>O que tens em casa</h2>
-  <p>Introduz ingredientes e estima preços (+10%).</p>
-  <div class="card">
-    <label>Lista (ex.: “frango 1kg, arroz 1kg”) <input id="listaCasa" value="frango 1kg, arroz 1kg"/></label>
-    <div class="row">
-      <button id="btnPrecos">Calcular preços</button>
-      <button class="secondary" onclick="window.print()">Imprimir</button>
-    </div>
-    <div id="outPrecos" class="card" style="display:none"></div>
-  </div>
-</section>
+    <!-- Section 1: Descobrir Alimentos -->
+    <section id="section-1" class="section-1 py-12">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-8">
+                <h2 class="text-4xl font-bold text-gray-800 mb-4">
+                    <i class="fas fa-search text-green-600"></i> Descobrir Alimentos
+                </h2>
+                <p class="text-gray-600">Pesquisa qualquer alimento e descobre informações nutricionais e curiosidades</p>
+            </div>
+            
+            <div class="max-w-2xl mx-auto mb-8">
+                <div class="flex">
+                    <input type="text" id="food-search" placeholder="Ex: abacate, salmão, quinoa..." 
+                           class="flex-1 px-4 py-3 border border-gray-300 rounded-l-lg focus:outline-none focus:ring-2 focus:ring-green-500">
+                    <button onclick="searchFood()" class="px-6 py-3 bg-green-600 text-white rounded-r-lg hover:bg-green-700">
+                        <i class="fas fa-search"></i>
+                    </button>
+                </div>
+            </div>
 
-<script>
-const $=s=>document.querySelector(s);
+            <div id="food-results" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+        </div>
+    </section>
 
-// Gerar receita + imagem
-$("#btnGerar").onclick=async()=>{
-  const payload={
-    pessoas:+$("#pessoas").value,
-    tipoCozinha:$("#cozinha").value,
-    caloriasPorPessoa:+$("#kcal").value,
-    orcamentoTotal:+$("#orc").value,
-    tipoAlimentacao:$("#diet").value,
-    ingredientesDisponiveis:$("#ing").value.split(",").map(s=>s.trim()).filter(Boolean)
-  };
-  const r=await fetch("/api/generate-recipe",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
-  const j=await r.json();
-  let html=`<h3>${j.nome||"Receita"}</h3>
-  <p><b>Tempo:</b> ${j.tempo_prep||"-"} | <b>Dificuldade:</b> ${j.dificuldade||"-"} | <b>Calorias:</b> ${j.calorias_total||"-"}</p>`;
-  if(Array.isArray(j.ingredientes)) html+=`<h4>Ingredientes</h4><ul>${j.ingredientes.map(i=>`<li>${i.item} — ${i.quantidade}</li>`).join("")}</ul>`;
-  if(Array.isArray(j.modo_confecao)) html+=`<h4>Modo de confeção</h4><ol>${j.modo_confecao.map(s=>`<li>${s}</li>`).join("")}</ol>`;
-  if(j.curiosidade) html+=`<p><em>${j.curiosidade}</em></p>`;
-  try{
-    const r2=await fetch("/api/food-image",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({dishName:j.nome||"prato"})});
-    const i=await r2.json();
-    if(i.imageUrl) html+=`<img class="img" src="${i.imageUrl}" alt="Imagem do prato">`;
-  }catch(_){}
-  const box=$("#outReceita"); box.style.display="block"; box.innerHTML=html;
-};
+    <!-- Section 2: Planeamento Semanal -->
+    <section id="section-2" class="section-2 py-12 hidden">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-8">
+                <h2 class="text-4xl font-bold text-white mb-4">
+                    <i class="fas fa-calendar-alt"></i> Planeamento Semanal
+                </h2>
+                <p class="text-blue-100">Define os teus parâmetros e gera um plano alimentar personalizado</p>
+            </div>
 
-// Estimar preços (+10%)
-$("#btnPrecos").onclick=async()=>{
-  const itens=$("#listaCasa").value.split(",").map(s=>s.trim()).filter(Boolean);
-  let total=0, rows=[];
-  for(const q of itens){
-    try{
-      const r=await fetch("/api/preco",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({query:q})});
-      const j=await r.json();
-      if(j.preco){ total+=j.preco; rows.push(`<li>${q}: €${j.preco.toFixed(2)} <small>(${j.fonte})</small></li>`); }
-      else rows.push(`<li>${q}: sem preço</li>`);
-    }catch(e){ rows.push(`<li>${q}: erro</li>`); }
-  }
-  $("#outPrecos").style.display="block";
-  $("#outPrecos").innerHTML=`<h4>Preços estimados (+10%)</h4><ul class="prices">${rows.join("")}</ul><p><b>Total:</b> €${total.toFixed(2)}</p>`;
-};
-</script>
-</body></html>
+            <!-- Parameters Grid -->
+            <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
+                <div class="bg-white rounded-lg p-4 shadow-lg">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">
+                        <i class="fas fa-calendar-day mr-2"></i>Número de Dias
+                    </label>
+                    <select id="num-dias" class="w-full p-3 border border-gray-300 rounded-lg">
+                        <option value="1">1 dia</option>
+                        <option value="2">2 dias</option>
+                        <option value="3">3 dias</option>
+                        <option value="4">4 dias</option>
+                        <option value="5">5 dias</option>
+                        <option value="6">6 dias</option>
+                        <option value="7" selected>7 dias</option>
+                    </select>
+                </div>
+
+                <div class="bg-white rounded-lg p-4 shadow-lg">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">
+                        <i class="fas fa-users mr-2"></i>Número de Pessoas
+                    </label>
+                    <select id="num-pessoas" class="w-full p-3 border border-gray-300 rounded-lg">
+                        <option value="1">1 pessoa</option>
+                        <option value="2" selected>2 pessoas</option>
+                        <option value="3">3 pessoas</option>
+                        <option value="4">4 pessoas</option>
+                        <option value="5">5 pessoas</option>
+                        <option value="6">6 pessoas</option>
+                    </select>
+                </div>
+
+                <div class="bg-white rounded-lg p-4 shadow-lg">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">
+                        <i class="fas fa-globe mr-2"></i>Tipo de Cozinha
+                    </label>
+                    <select id="tipo-cozinha" class="w-full p-3 border border-gray-300 rounded-lg">
+                        <option value="portuguesa" selected>Portuguesa</option>
+                        <option value="brasileira">Brasileira</option>
+                        <option value="mediterranea">Mediterrânea</option>
+                        <option value="italiana">Italiana</option>
+                        <option value="asiatica">Asiática</option>
+                    </select>
+                </div>
+
+                <div class="bg-white rounded-lg p-4 shadow-lg">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">
+                        <i class="fas fa-fire mr-2"></i>Calorias/Dia
+                    </label>
+                    <select id="calorias-dia" class="w-full p-3 border border-gray-300 rounded-lg">
+                        <option value="1600">1600 kcal (perda de peso)</option>
+                        <option value="2000" selected>2000 kcal (manutenção)</option>
+                        <option value="2400">2400 kcal (ativo)</option>
+                        <option value="2800">2800 kcal (atleta)</option>
+                        <option value="custom">Personalizar</option>
+                    </select>
+                    <input type="number" id="calorias-custom" placeholder="Calorias personalizadas" 
+                           class="w-full p-3 border border-gray-300 rounded-lg mt-2 hidden">
+                </div>
+
+                <div class="bg-white rounded-lg p-4 shadow-lg">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">
+                        <i class="fas fa-utensils mr-2"></i>Refeições/Dia
+                    </label>
+                    <select id="refeicoes-dia" class="w-full p-3 border border-gray-300 rounded-lg">
+                        <option value="1">1 refeição</option>
+                        <option value="2">2 refeições</option>
+                        <option value="3" selected>3 refeições</option>
+                    </select>
+                </div>
+
+                <div class="bg-white rounded-lg p-4 shadow-lg">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">
+                        <i class="fas fa-leaf mr-2"></i>Tipo de Alimentação
+                    </label>
+                    <select id="tipo-alimentacao" class="w-full p-3 border border-gray-300 rounded-lg">
+                        <option value="normal" selected>Normal</option>
+                        <option value="atleta">Atleta</option>
+                        <option value="vegan">Vegan</option>
+                        <option value="vegetariana">Vegetariana</option>
+                        <option value="recuperacao">Recuperação</option>
+                    </select>
+                </div>
+
+                <div class="bg-white rounded-lg p-4 shadow-lg">
+                    <label class="block text-sm font-medium text-gray-700 mb-2">
+                        <i class="fas fa-euro-sign mr-2"></i>Orçamento Total
+                    </label>
+                    <select id="orcamento-total" class="w-full p-3 border border-gray-300 rounded-lg">
+                        <option value="50">50 €</option>
+                        <option value="75">75 €</option>
+                        <option value="100" selected>100 €</option>
+                        <option value="150">150 €</option>
+                        <option value="200">200 €</option>
+                        <option value="custom">Personalizar</option>
+                    </select>
+                    <input type="number" id="orcamento-custom" placeholder="Orçamento personalizado" 
+                           class="w-full p-3 border border-gray-300 rounded-lg mt-2 hidden">
+                </div>
+
+                <div class="bg-white rounded-lg p-4 shadow-lg flex items-end">
+                    <button onclick="generateWeeklyPlan()" class="w-full py-3 bg-blue-600 text-white rounded-lg hover:bg-blue-700 font-semibold">
+                        <i class="fas fa-magic mr-2"></i>Gerar Plano Semanal
+                    </button>
+                </div>
+            </div>
+
+            <!-- Weekly Plan Results -->
+            <div id="weekly-plan-results" class="hidden">
+                <div class="bg-white rounded-lg shadow-lg p-6 mb-6">
+                    <h3 class="text-2xl font-bold text-gray-800 mb-4">
+                        <i class="fas fa-clipboard-list mr-2"></i>Plano Semanal Gerado
+                    </h3>
+                    <div id="plan-matrix" class="overflow-x-auto"></div>
+                </div>
+
+                <div class="bg-white rounded-lg shadow-lg p-6 mb-6">
+                    <h3 class="text-2xl font-bold text-gray-800 mb-4">
+                        <i class="fas fa-shopping-cart mr-2"></i>Lista de Compras
+                    </h3>
+                    <div id="shopping-list"></div>
+                </div>
+
+                <div class="bg-white rounded-lg shadow-lg p-6">
+                    <h3 class="text-2xl font-bold text-gray-800 mb-4">
+                        <i class="fas fa-book mr-2"></i>Receitas Detalhadas
+                    </h3>
+                    <div id="detailed-recipes" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+                </div>
+            </div>
+        </div>
+    </section>
+
+    <!-- Section 3: O Que Tens em Casa -->
+    <section id="section-3" class="section-3 py-12 hidden">
+        <div class="container mx-auto px-4">
+            <div class="text-center mb-8">
+                <h2 class="text-4xl font-bold text-white mb-4">
+                    <i class="fas fa-home"></i> O Que Tens em Casa
+                </h2>
+                <p class="text-orange-100">Adiciona até 8 ingredientes e recebe 3 sugestões de receitas</p>
+            </div>
+
+            <div class="max-w-4xl mx-auto">
+                <div class="bg-white rounded-lg shadow-lg p-6 mb-8">
+                    <h3 class="text-xl font-semibold text-gray-800 mb-4">
+                        <i class="fas fa-plus-circle mr-2"></i>Adicionar Ingredientes
+                    </h3>
+                    <div class="flex mb-4">
+                        <input type="text" id="ingredient-input" placeholder="Ex: tomate, cebola, frango..." 
+                               class="flex-1 px-4 py-3 border border-gray-300 rounded-l-lg focus:outline-none focus:ring-2 focus:ring-orange-500">
+                        <button onclick="addIngredient()" class="px-6 py-3 bg-orange-600 text-white rounded-r-lg hover:bg-orange-700">
+                            <i class="fas fa-plus"></i>
+                        </button>
+                    </div>
+                    <div id="ingredients-list" class="flex flex-wrap gap-2 mb-4"></div>
+                    <div class="text-center">
+                        <button onclick="generateHomeSuggestions()" id="generate-home-btn" 
+                                class="px-8 py-3 bg-orange-600 text-white rounded-lg hover:bg-orange-700 font-semibold disabled:bg-gray-400" disabled>
+                            <i class="fas fa-magic mr-2"></i>Gerar Receitas
+                        </button>
+                    </div>
+                </div>
+
+                <div id="home-suggestions" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+            </div>
+        </div>
+    </section>
+
+    <script>
+        // Global variables
+        let currentSection = 1;
+        let userIngredients = [];
+        let userImagePreferences = JSON.parse(localStorage.getItem('userImagePreferences') || '{}');
+        let weeklyPlan = null;
+
+        // API Configuration (replace with your actual keys)
+        const API_CONFIG = {
+            OPENAI_KEY: 'your_openai_key_here',
+            UNSPLASH_KEY: 'your_unsplash_key_here',
+            SPOONACULAR_KEY: 'your_spoonacular_key_here'
+        };
+
+        // Section Navigation
+        function showSection(sectionNum) {
+            // Hide all sections
+            document.querySelectorAll('[id^="section-"]').forEach(section => {
+                section.classList.add('hidden');
+            });
+            
+            // Reset navigation buttons
+            document.querySelectorAll('.nav-btn').forEach(btn => {
+                btn.classList.remove('bg-green-500', 'bg-blue-500', 'bg-orange-500', 'text-white');
+                btn.classList.add('bg-gray-200');
+            });
+
+            // Show selected section
+            document.getElementById(`section-${sectionNum}`).classList.remove('hidden');
+            
+            // Update navigation
+            const navBtn = document.getElementById(`nav-${sectionNum}`);
+            navBtn.classList.remove('bg-gray-200');
+            if (sectionNum === 1) navBtn.classList.add('bg-green-500', 'text-white');
+            else if (sectionNum === 2) navBtn.classList.add('bg-blue-500', 'text-white');
+            else if (sectionNum === 3) navBtn.classList.add('bg-orange-500', 'text-white');
+
+            currentSection = sectionNum;
+        }
+
+        // AI Prompts
+        const AI_PROMPTS = {
+            foodInfo: (food) => `
+                Como nutricionista e chef profissional português, analisa este alimento: "${food}".
+                
+                Responde APENAS em JSON válido com esta estrutura:
+                {
+                    "nome": "${food}",
+                    "calorias_100g": [número],
+                    "proteinas": "[valor]g",
+                    "hidratos": "[valor]g",
+                    "gorduras": "[valor]g",
+                    "fibra": "[valor]g",
+                    "vitaminas": ["vitamina 1", "vitamina 2"],
+                    "minerais": ["mineral 1", "mineral 2"],
+                    "curiosidade": "Facto interessante sobre este alimento e os seus benefícios para a saúde",
+                    "dica_consumo": "Dica prática sobre como consumir ou preparar este alimento"
+                }
+            `,
+            
+            weeklyPlan: (params) => `
+                Sou um chef profissional português. Preciso de um plano semanal para:
+                - Dias: ${params.dias}
+                - Pessoas: ${params.pessoas}
+                - Cozinha: ${params.cozinha}
+                - Calorias/dia: ${params.calorias}
+                - Refeições/dia: ${params.refeicoes}
+                - Alimentação: ${params.alimentacao}
+                - Orçamento: ${params.orcamento}€
+
+                Responde APENAS em JSON válido:
+                {
+                    "plano": [
+                        {
+                            "dia": 1,
+                            "refeicoes": [
+                                {
+                                    "tipo": "Pequeno-almoço",
+                                    "nome": "Nome da receita",
+                                    "calorias": [número],
+                                    "custo": [número],
+                                    "ingredientes": [
+                                        {"item": "ingrediente", "quantidade": "100g", "preco": 1.5}
+                                    ],
+                                    "tempo_prep": "20 min",
+                                    "dificuldade": "Fácil",
+                                    "modo_confecao": ["passo 1", "passo 2"]
+                                }
+                            ]
+                        }
+                    ],
+                    "resumo": {
+                        "calorias_total": [número],
+                        "custo_total": [número],
+                        "ingredientes_consolidados": [
+                            {"item": "ingrediente", "quantidade_total": "500g", "preco_total": 5.0}
+                        ]
+                    }
+                }
+
+                Regras importantes:
+                - Nunca repetir receitas na mesma semana
+                - Cumprir rigorosamente calorias e orçamento
+                - Usar ingredientes típicos portugueses
+                - Preços realistas do mercado português
+            `,
+            
+            homeSuggestions: (ingredients) => `
+                Como chef português, sugere 3 receitas usando estes ingredientes: ${ingredients.join(', ')}.
+                
+                Responde APENAS em JSON válido:
+                {
+                    "sugestoes": [
+                        {
+                            "nome": "Nome da receita",
+                            "ingredientes_necessarios": ["ingrediente 1", "ingrediente 2"],
+                            "ingredientes_extras": ["extra 1", "extra 2"],
+                            "calorias": [número],
+                            "custo_estimado": [número],
+                            "tempo_prep": "30 min",
+                            "dificuldade": "Fácil",
+                            "modo_confecao": ["passo 1", "passo 2"],
+                            "dica_chef": "Dica especial do chef"
+                        }
+                    ]
+                }
+            `
+        };
+
+        // Section 1: Search Food
+        async function searchFood() {
+            const query = document.getElementById('food-search').value.trim();
+            if (!query) return;
+
+            const resultsDiv = document.getElementById('food-results');
+            resultsDiv.innerHTML = '<div class="text-center"><i class="fas fa-spinner loading text-4xl text-green-600"></i></div>';
+
+            try {
+                // Simulate API call (replace with actual OpenAI call)
+                const foodInfo = await simulateAIResponse('foodInfo', query);
+                const imageUrl = await getFoodImage(query);
+                
+                // Store user preference for this food image
+                userImagePreferences[query.toLowerCase()] = imageUrl;
+                localStorage.setItem('userImagePreferences', JSON.stringify(userImagePreferences));
+
+                displayFoodResults([{...foodInfo, image: imageUrl}]);
+            } catch (error) {
+                resultsDiv.innerHTML = '<div class="text-center text-red-600">Erro ao pesquisar alimento</div>';
+            }
+        }
+
+        function displayFoodResults(results) {
+            const resultsDiv = document.getElementById('food-results');
+            resultsDiv.innerHTML = results.map(food => `
+                <div class="bg-white rounded-lg shadow-lg p-6 card-hover fade-in">
+                    <img src="${food.image}" alt="${food.nome}" class="w-full h-48 object-cover rounded-lg mb-4">
+                    <h3 class="text-xl font-bold text-gray-800 mb-3">${food.nome}</h3>
+                    
+                    <div class="mb-4">
+                        <h4 class="font-semibold text-gray-700 mb-2">Informação Nutricional (100g):</h4>
+                        <div class="grid grid-cols-2 gap-2 text-sm">
+                            <div class="bg-gray-100 p-2 rounded">Calorias: ${food.calorias_100g}</div>
+                            <div class="bg-gray-100 p-2 rounded">Proteínas: ${food.proteinas}</div>
+                            <div class="bg-gray-100 p-2 rounded">Hidratos: ${food.hidratos}</div>
+                            <div class="bg-gray-100 p-2 rounded">Gorduras: ${food.gorduras}</div>
+                        </div>
+                    </div>
+                    
+                    <div class="mb-4">
+                        <h4 class="font-semibold text-gray-700 mb-2">Vitaminas:</h4>
+                        <div class="flex flex-wrap gap-1">
+                            ${food.vitaminas.map(v => `<span class="ingredient-tag px-2 py-1 rounded-full text-xs">${v}</span>`).join('')}
+                        </div>
+                    </div>
+                    
+                    <div class="bg-green-50 p-3 rounded-lg mb-3">
+                        <h4 class="font-semibold text-green-800 mb-1">💡 Curiosidade:</h4>
+                        <p class="text-sm text-green-700">${food.curiosidade}</p>
+                    </div>
+                    
+                    <div class="bg-blue-50 p-3 rounded-lg">
+                        <h4 class="font-semibold text-blue-800 mb-1">👨‍🍳 Dica do Chef:</h4>
+                        <p class="text-sm text-blue-700">${food.dica_consumo}</p>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Section 2: Weekly Plan
+        document.getElementById('calorias-dia').addEventListener('change', function() {
+            const customInput = document.getElementById('calorias-custom');
+            if (this.value === 'custom') {
+                customInput.classList.remove('hidden');
+            } else {
+                customInput.classList.add('hidden');
+            }
+        });
+
+        document.getElementById('orcamento-total').addEventListener('change', function() {
+            const customInput = document.getElementById('orcamento-custom');
+            if (this.value === 'custom') {
+                customInput.classList.remove('hidden');
+            } else {
+                customInput.classList.add('hidden');
+            }
+        });
+
+        async function generateWeeklyPlan() {
+            const params = {
+                dias: document.getElementById('num-dias').value,
+                pessoas: document.getElementById('num-pessoas').value,
+                cozinha: document.getElementById('tipo-cozinha').value,
+                calorias: document.getElementById('calorias-dia').value === 'custom' ? 
+                         document.getElementById('calorias-custom').value : 
+                         document.getElementById('calorias-dia').value,
+                refeicoes: document.getElementById('refeicoes-dia').value,
+                alimentacao: document.getElementById('tipo-alimentacao').value,
+                orcamento: document.getElementById('orcamento-total').value === 'custom' ? 
+                          document.getElementById('orcamento-custom').value : 
+                          document.getElementById('orcamento-total').value
+            };
+
+            const resultsDiv = document.getElementById('weekly-plan-results');
+            resultsDiv.classList.remove('hidden');
+            document.getElementById('plan-matrix').innerHTML = '<div class="text-center"><i class="fas fa-spinner loading text-4xl text-blue-600"></i></div>';
+
+            try {
+                weeklyPlan = await simulateAIResponse('weeklyPlan', params);
+                await displayWeeklyPlan(weeklyPlan);
+            } catch (error) {
+                document.getElementById('plan-matrix').innerHTML = '<div class="text-center text-red-600">Erro ao gerar plano</div>';
+            }
+        }
+
+        async function displayWeeklyPlan(plan) {
+            // Display matrix
+            const matrixHtml = `
+                <table class="w-full border-collapse border border-gray-300">
+                    <thead>
+                        <tr class="bg-blue-100">
+                            <th class="border border-gray-300 p-3">Dia</th>
+                            ${Array.from({length: parseInt(plan.plano[0].refeicoes.length)}, (_, i) => 
+                                `<th class="border border-gray-300 p-3">${plan.plano[0].refeicoes[i].tipo}</th>`
+                            ).join('')}
+                            <th class="border border-gray-300 p-3">Calorias/Dia</th>
+                            <th class="border border-gray-300 p-3">Custo/Dia</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        ${plan.plano.map(dia => `
+                            <tr>
+                                <td class="border border-gray-300 p-3 font-semibold">Dia ${dia.dia}</td>
+                                ${dia.refeicoes.map(refeicao => `
+                                    <td class="border border-gray-300 p-3">
+                                        <div class="text-sm font-medium">${refeicao.nome}</div>
+                                        <div class="text-xs text-gray-600">${refeicao.calorias} kcal</div>
+                                        <button onclick="refreshMeal(${dia.dia}, '${refeicao.tipo}')" 
+                                                class="mt-1 px-2 py-1 bg-blue-500 text-white text-xs rounded hover:bg-blue-600">
+                                            <i class="fas fa-sync-alt"></i>
+                                        </button>
+                                    </td>
+                                `).join('')}
+                                <td class="border border-gray-300 p-3 text-center font-semibold">
+                                    ${dia.refeicoes.reduce((sum, r) => sum + r.calorias, 0)} kcal
+                                </td>
+                                <td class="border border-gray-300 p-3 text-center font-semibold">
+                                    ${dia.refeicoes.reduce((sum, r) => sum + r.custo, 0).toFixed(2)} €
+                                </td>
+                            </tr>
+                        `).join('')}
+                    </tbody>
+                </table>
+                <div class="mt-4 text-center">
+                    <div class="text-lg font-semibold">
+                        Total Semanal: ${plan.resumo.calorias_total} kcal | ${plan.resumo.custo_total.toFixed(2)} € 
+                        <span class="text-sm text-gray-600">(+/- 10% variação)</span>
+                    </div>
+                </div>
+            `;
+            document.getElementById('plan-matrix').innerHTML = matrixHtml;
+
+            // Display shopping list
+            const shoppingHtml = `
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-4">
+                    ${plan.resumo.ingredientes_consolidados.map(ingredient => `
+                        <div class="bg-gray-50 p-3 rounded-lg">
+                            <div class="font-medium">${ingredient.item}</div>
+                            <div class="text-sm text-gray-600">${ingredient.quantidade_total}</div>
+                            <div class="text-sm font-semibold text-green-600">${ingredient.preco_total.toFixed(2)} €</div>
+                        </div>
+                    `).join('')}
+                </div>
+            `;
+            document.getElementById('shopping-list').innerHTML = shoppingHtml;
+
+            // Display detailed recipes
+            const recipesHtml = await Promise.all(
+                plan.plano.flatMap(dia => dia.refeicoes).map(async (recipe) => {
+                    const imageUrl = await getFoodImage(recipe.nome);
+                    return `
+                        <div class="bg-white rounded-lg shadow-lg overflow-hidden recipe-card card-hover">
+                            <img src="${imageUrl}" alt="${recipe.nome}" class="w-full h-48 object-cover">
+                            <div class="p-4">
+                                <h3 class="text-lg font-bold text-gray-800 mb-2">${recipe.nome}</h3>
+                                <div class="flex justify-between text-sm text-gray-600 mb-3">
+                                    <span><i class="fas fa-clock mr-1"></i>${recipe.tempo_prep}</span>
+                                    <span><i class="fas fa-chart-bar mr-1"></i>${recipe.dificuldade}</span>
+                                    <span><i class="fas fa-fire mr-1"></i>${recipe.calorias} kcal</span>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <h4 class="font-semibold text-gray-700 mb-1">Ingredientes:</h4>
+                                    <ul class="text-sm text-gray-600">
+                                        ${recipe.ingredientes.map(ing => 
+                                            `<li>• ${ing.quantidade} ${ing.item} - ${ing.preco.toFixed(2)}€</li>`
+                                        ).join('')}
+                                    </ul>
+                                </div>
+                                
+                                <div>
+                                    <h4 class="font-semibold text-gray-700 mb-1">Modo de Confeção:</h4>
+                                    <ol class="text-sm text-gray-600">
+                                        ${recipe.modo_confecao.map((passo, i) => 
+                                            `<li>${i + 1}. ${passo}</li>`
+                                        ).join('')}
+                                    </ol>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                })
+            );
+            document.getElementById('detailed-recipes').innerHTML = recipesHtml.join('');
+        }
+
+        async function refreshMeal(day, mealType) {
+            // This would call the AI to generate a new meal for this specific slot
+            // while maintaining the calorie and budget constraints
+            console.log(`Refreshing ${mealType} for day ${day}`);
+            // Implementation would regenerate just this meal
+        }
+
+        // Section 3: Home Ingredients
+        function addIngredient() {
+            const input = document.getElementById('ingredient-input');
+            const ingredient = input.value.trim();
+            
+            if (ingredient && userIngredients.length < 8 && !userIngredients.includes(ingredient.toLowerCase())) {
+                userIngredients.push(ingredient.toLowerCase());
+                input.value = '';
+                updateIngredientsDisplay();
+                updateGenerateButton();
+            }
+        }
+
+        function removeIngredient(ingredient) {
+            userIngredients = userIngredients.filter(ing => ing !== ingredient);
+            updateIngredientsDisplay();
+            updateGenerateButton();
+        }
+
+        function updateIngredientsDisplay() {
+            const listDiv = document.getElementById('ingredients-list');
+            listDiv.innerHTML = userIngredients.map(ingredient => `
+                <span class="ingredient-tag px-3 py-2 rounded-full text-sm flex items-center">
+                    ${ingredient}
+                    <button onclick="removeIngredient('${ingredient}')" class="ml-2 text-red-600">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </span>
+            `).join('');
+        }
+
+        function updateGenerateButton() {
+            const btn = document.getElementById('generate-home-btn');
+            btn.disabled = userIngredients.length === 0;
+        }
+
+        async function generateHomeSuggestions() {
+            const suggestionsDiv = document.getElementById('home-suggestions');
+            suggestionsDiv.innerHTML = '<div class="text-center col-span-full"><i class="fas fa-spinner loading text-4xl text-orange-600"></i></div>';
+
+            try {
+                const suggestions = await simulateAIResponse('homeSuggestions', userIngredients);
+                await displayHomeSuggestions(suggestions.sugestoes);
+            } catch (error) {
+                suggestionsDiv.innerHTML = '<div class="text-center text-red-600 col-span-full">Erro ao gerar sugestões</div>';
+            }
+        }
+
+        async function displayHomeSuggestions(suggestions) {
+            const suggestionsHtml = await Promise.all(
+                suggestions.map(async (recipe) => {
+                    const imageUrl = await getFoodImage(recipe.nome);
+                    return `
+                        <div class="bg-white rounded-lg shadow-lg overflow-hidden card-hover fade-in">
+                            <img src="${imageUrl}" alt="${recipe.nome}" class="w-full h-48 object-cover">
+                            <div class="p-4">
+                                <h3 class="text-xl font-bold text-gray-800 mb-2">${recipe.nome}</h3>
+                                <div class="flex justify-between text-sm text-gray-600 mb-3">
+                                    <span><i class="fas fa-clock mr-1"></i>${recipe.tempo_prep}</span>
+                                    <span><i class="fas fa-fire mr-1"></i>${recipe.calorias} kcal</span>
+                                    <span><i class="fas fa-euro-sign mr-1"></i>${recipe.custo_estimado.toFixed(2)}€</span>
+                                </div>
+                                
+                                <div class="mb-3">
+                                    <h4 class="font-semibold text-gray-700 mb-1">Tens em casa:</h4>
+                                    <div class="flex flex-wrap gap-1 mb-2">
+                                        ${recipe.ingredientes_necessarios.map(ing => 
+                                            `<span class="bg-green-100 text-green-800 px-2 py-1 rounded-full text-xs">${ing}</span>`
+                                        ).join('')}
+                                    </div>
+                                </div>
+                                
+                                ${recipe.ingredientes_extras.length > 0 ? `
+                                <div class="mb-3">
+                                    <h4 class="font-semibold text-gray-700 mb-1">Precisas de comprar:</h4>
+                                    <div class="flex flex-wrap gap-1">
+                                        ${recipe.ingredientes_extras.map(ing => 
+                                            `<span class="bg-orange-100 text-orange-800 px-2 py-1 rounded-full text-xs">${ing}</span>`
+                                        ).join('')}
+                                    </div>
+                                </div>
+                                ` : ''}
+                                
+                                <div class="mb-3">
+                                    <h4 class="font-semibold text-gray-700 mb-1">Modo de Confeção:</h4>
+                                    <ol class="text-sm text-gray-600">
+                                        ${recipe.modo_confecao.map((passo, i) => 
+                                            `<li>${i + 1}. ${passo}</li>`
+                                        ).join('')}
+                                    </ol>
+                                </div>
+                                
+                                <div class="bg-yellow-50 p-3 rounded-lg">
+                                    <h4 class="font-semibold text-yellow-800 mb-1">👨‍🍳 Dica do Chef:</h4>
+                                    <p class="text-sm text-yellow-700">${recipe.dica_chef}</p>
+                                </div>
+                            </div>
+                        </div>
+                    `;
+                })
+            );
+            document.getElementById('home-suggestions').innerHTML = suggestionsHtml.join('');
+        }
+
+        // Utility Functions
+        async function getFoodImage(foodName) {
+            // Check if user has a preferred image for this food
+            const userPreference = userImagePreferences[foodName.toLowerCase()];
+            if (userPreference) return userPreference;
+
+            // Simulate Unsplash API call (replace with actual call)
+            const foodImages = [
+                'https://images.unsplash.com/photo-1549888834-3ec93abae044?w=400',
+                'https://images.unsplash.com/photo-1565299624946-b28f40a0ca4b?w=400',
+                'https://images.unsplash.com/photo-1540189549336-e6e99c3679fe?w=400',
+                'https://images.unsplash.com/photo-1567620905732-2d1ec7ab7445?w=400',
+                'https://images.unsplash.com/photo-1546069901-ba9599a7e63c?w=400'
+            ];
+            
+            return foodImages[Math.floor(Math.random() * foodImages.length)];
+        }
+
+        async function simulateAIResponse(type, params) {
+            // Simulate API delay
+            await new Promise(resolve => setTimeout(resolve, 2000));
+            
+            // Mock responses (replace with actual OpenAI API calls)
+            if (type === 'foodInfo') {
+                return {
+                    nome: params,
+                    calorias_100g: Math.floor(Math.random() * 300) + 50,
+                    proteinas: `${Math.floor(Math.random() * 30) + 5}g`,
+                    hidratos: `${Math.floor(Math.random() * 50) + 10}g`,
+                    gorduras: `${Math.floor(Math.random() * 20) + 2}g`,
+                    fibra: `${Math.floor(Math.random() * 10) + 1}g`,
+                    vitaminas: ['Vitamina C', 'Vitamina A', 'Vitamina K'],
+                    minerais: ['Potássio', 'Magnésio', 'Ferro'],
+                    curiosidade: `O ${params} é rico em antioxidantes e tem propriedades anti-inflamatórias, sendo excelente para a saúde cardiovascular.`,
+                    dica_consumo: `Para melhor absorção dos nutrientes, consuma o ${params} preferencialmente cru ou ligeiramente cozinhado.`
+                };
+            } else if (type === 'weeklyPlan') {
+                // Mock weekly plan
+                return {
+                    plano: Array.from({length: parseInt(params.dias)}, (_, i) => ({
+                        dia: i + 1,
+                        refeicoes: Array.from({length: parseInt(params.refeicoes)}, (_, j) => ({
+                            tipo: ['Pequeno-almoço', 'Almoço', 'Jantar'][j],
+                            nome: `Receita ${params.cozinha} ${i + 1}.${j + 1}`,
+                            calorias: Math.floor(parseInt(params.calorias) / parseInt(params.refeicoes)),
+                            custo: Math.floor(parseInt(params.orcamento) / parseInt(params.dias) / parseInt(params.refeicoes) * 100) / 100,
+                            ingredientes: [
+                                {item: 'Ingrediente 1', quantidade: '200g', preco: 2.5},
+                                {item: 'Ingrediente 2', quantidade: '100g', preco: 1.5}
+                            ],
+                            tempo_prep: '30 min',
+                            dificuldade: 'Fácil',
+                            modo_confecao: ['Preparar os ingredientes', 'Cozinhar em lume médio', 'Servir quente']
+                        }))
+                    })),
+                    resumo: {
+                        calorias_total: parseInt(params.calorias) * parseInt(params.dias),
+                        custo_total: parseInt(params.orcamento),
+                        ingredientes_consolidados: [
+                            {item: 'Ingrediente 1', quantidade_total: '1.4kg', preco_total: 17.5},
+                            {item: 'Ingrediente 2', quantidade_total: '700g', preco_total: 10.5}
+                        ]
+                    }
+                };
+            } else if (type === 'homeSuggestions') {
+                return {
+                    sugestoes: [
+                        {
+                            nome: `Receita com ${params.join(', ')}`,
+                            ingredientes_necessarios: params.slice(0, Math.min(3, params.length)),
+                            ingredientes_extras: ['sal', 'pimenta', 'azeite'],
+                            calorias: Math.floor(Math.random() * 400) + 200,
+                            custo_estimado: Math.floor(Math.random() * 10) + 5,
+                            tempo_prep: '25 min',
+                            dificuldade: 'Fácil',
+                            modo_confecao: ['Preparar ingredientes', 'Refogar', 'Temperar e servir'],
+                            dica_chef: 'Para melhor sabor, deixe marinar por 15 minutos antes de cozinhar.'
+                        },
+                        {
+                            nome: `Prato tradicional com ${params.join(' e ')}`,
+                            ingredientes_necessarios: params.slice(0, Math.min(2, params.length)),
+                            ingredientes_extras: ['cebola', 'alho'],
+                            calorias: Math.floor(Math.random() * 350) + 250,
+                            custo_estimado: Math.floor(Math.random() * 8) + 4,
+                            tempo_prep: '35 min',
+                            dificuldade: 'Médio',
+                            modo_confecao: ['Cortar ingredientes', 'Cozinhar lentamente', 'Ajustar temperos'],
+                            dica_chef: 'Use lume baixo para melhor textura e sabor concentrado.'
+                        },
+                        {
+                            nome: `Salada fresca de ${params.join(', ')}`,
+                            ingredientes_necessarios: params,
+                            ingredientes_extras: ['limão', 'azeite extra virgem'],
+                            calorias: Math.floor(Math.random() * 200) + 150,
+                            custo_estimado: Math.floor(Math.random() * 6) + 3,
+                            tempo_prep: '15 min',
+                            dificuldade: 'Fácil',
+                            modo_confecao: ['Lavar e cortar', 'Misturar', 'Temperar'],
+                            dica_chef: 'Sirva imediatamente após temperar para manter a crocância.'
+                        }
+                    ]
+                };
+            }
+        }
+
+        // Event listeners
+        document.getElementById('ingredient-input').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                addIngredient();
+            }
+        });
+
+        document.getElementById('food-search').addEventListener('keypress', function(e) {
+            if (e.key === 'Enter') {
+                searchFood();
+            }
+        });
+
+        // Initialize
+        showSection(1);
+    </script>
+<script defer src="https://static.cloudflareinsights.com/beacon.min.js/vcd15cbe7772f49c399c6a5babf22c1241717689176015" integrity="sha512-ZpsOmlRQV6y907TI0dKBHq9Md29nnaEIPlkf84rnaERnq6zvWvPUqr2ft8M1aS28oN72PdrCzSjY4U6VaAw1EQ==" data-cf-beacon='{"rayId":"971499a66a73fc06","serverTiming":{"name":{"cfExtPri":true,"cfEdge":true,"cfOrigin":true,"cfL4":true,"cfSpeedBrain":true,"cfCacheStatus":true}},"version":"2025.8.0","token":"4edd5f8ec12a48cfa682ab8261b80a79"}' crossorigin="anonymous"></script>
+</body>
+</html>
+    <script id="html_badge_script1">
+        window.__genspark_remove_badge_link = "https://www.genspark.ai/api/html_badge/" +
+            "remove_badge?token=To%2FBnjzloZ3UfQdcSaYfDm7%2BJtX%2FypUCWblrDgKvQGbvo%2FYKWzvtbw9QE%2Four2RZqhy0%2BbnvzQFI59hnP5iDGNBccXXa4HFyYKcbGtEhh%2B6E3feMxjpsKNEfQLDBFDHONFhMTuuxyKB4irChQZPuoBkm%2FEGqXOFJ4Q%2Fjok54evQyV7yUiy4wH%2B1N%2Fi7%2F7H4tepyfiS0vMLcKGczR%2FXIgkDSKvURurhkfatAbTjPnMhDzb%2Fj9Br8Qd67ZoYe3x42K4EGpNR%2Fy18%2B12OpUYg5LthgCUUDMz3fGwIzMhSB9L73f5EZ0nNpBLPNhpb6%2FUU9rkPq21GDubQj4IjEi4xPQ%2Bz%2BTJ3K30TllAPQrSzoRZMELzD%2Fw23QMLVAKAtSkjjiIeMBICy%2F%2Bxp%2FH6O8m2S4r6v9vKpDQ%2F1U3oFY9jTdIVsmA9f1QNj23VQkuzLt2TljCTrog6NX%2BWu6k1q%2Bug7yvz%2FwQS9%2FCcpe7WJVkKkka8K0a%2FZk%2FN1ouY1UEpstO1rvpojS%2FG9a%2FgvBAehT2jhblJw%3D%3D";
+        window.__genspark_locale = "pt-BR";
+        window.__genspark_token = "To/BnjzloZ3UfQdcSaYfDm7+JtX/ypUCWblrDgKvQGbvo/YKWzvtbw9QE/our2RZqhy0+bnvzQFI59hnP5iDGNBccXXa4HFyYKcbGtEhh+6E3feMxjpsKNEfQLDBFDHONFhMTuuxyKB4irChQZPuoBkm/EGqXOFJ4Q/jok54evQyV7yUiy4wH+1N/i7/7H4tepyfiS0vMLcKGczR/XIgkDSKvURurhkfatAbTjPnMhDzb/j9Br8Qd67ZoYe3x42K4EGpNR/y18+12OpUYg5LthgCUUDMz3fGwIzMhSB9L73f5EZ0nNpBLPNhpb6/UU9rkPq21GDubQj4IjEi4xPQ+z+TJ3K30TllAPQrSzoRZMELzD/w23QMLVAKAtSkjjiIeMBICy/+xp/H6O8m2S4r6v9vKpDQ/1U3oFY9jTdIVsmA9f1QNj23VQkuzLt2TljCTrog6NX+Wu6k1q+ug7yvz/wQS9/Ccpe7WJVkKkka8K0a/Zk/N1ouY1UEpstO1rvpojS/G9a/gvBAehT2jhblJw==";
+    </script>
+    
+    <script id="html_notice_dialog_script" src="https://www.genspark.ai/notice_dialog.js"></script>
+    
