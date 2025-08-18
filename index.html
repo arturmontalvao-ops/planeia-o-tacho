@@ -1,89 +1,112 @@
-<!DOCTYPE html>
-<html lang="pt">
-<head>
-  <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Planeia o Tacho</title>
-  <style>
-    body {
-      margin: 0;
-      font-family: Arial, sans-serif;
-      background-color: #fafafa;
-      color: #333;
-    }
-    header {
-      background: black;
-      color: white;
-      padding: 20px;
-      text-align: center;
-      font-size: 24px;
-      font-weight: bold;
-    }
-    section {
-      padding: 60px 20px;
-      text-align: center;
-    }
-    .descobre {
-      background: #f8e1e1;
-    }
-    .planeia {
-      background: #e1f1f8;
-    }
-    .tens {
-      background: #e1f8e5;
-    }
-    h2 {
-      font-size: 28px;
-      margin-bottom: 20px;
-    }
-    p {
-      font-size: 18px;
-      max-width: 700px;
-      margin: 0 auto 20px;
-    }
-    .btn-print {
-      padding: 10px 20px;
-      background: #333;
-      color: #fff;
-      border: none;
-      cursor: pointer;
-      font-size: 16px;
-      border-radius: 5px;
-    }
-    footer {
-      background: #222;
-      color: #fff;
-      text-align: center;
-      padding: 20px;
-      font-size: 14px;
-    }
-  </style>
-</head>
-<body>
-  <header>
-    Planeia o Tacho
-  </header>
+<!DOCTYPE html><html lang="pt"><head>
+<meta charset="utf-8"/><meta name="viewport" content="width=device-width,initial-scale=1"/>
+<title>Planeia o Tacho</title>
+<style>
+ body{margin:0;font-family:Arial,sans-serif;background:#fafafa;color:#333}
+ header{position:sticky;top:0;background:#000;color:#fff;padding:16px;text-align:center}
+ section{padding:48px 16px;max-width:980px;margin:auto}
+ h2{margin:0 0 12px}
+ .card{background:#fff;border-radius:8px;box-shadow:0 2px 8px rgba(0,0,0,.08);padding:16px;margin-top:16px}
+ label{display:block;margin:.4rem 0}
+ input,button{padding:.6rem;border:1px solid #ddd;border-radius:6px}
+ button{background:#111;color:#fff;border:none;cursor:pointer}
+ button.secondary{background:#666}
+ .grid{display:grid;gap:12px}
+ @media(min-width:720px){.grid{grid-template-columns:repeat(3,1fr)}}
+ #s1{background:linear-gradient(180deg,#fde7e7,#fff)}
+ #s2{background:linear-gradient(180deg,#e6f3ff,#fff)}
+ #s3{background:linear-gradient(180deg,#e9f9ee,#fff)}
+ .img{max-width:100%;border-radius:8px;margin-top:10px}
+ .row{display:flex;gap:8px;flex-wrap:wrap}
+ .prices li{margin:.2rem 0}
+</style>
+</head><body>
+<header>Planeia o Tacho</header>
 
-  <section class="descobre">
-    <h2>Descobre Alimentos e Pratos</h2>
-    <p>Explora novos alimentos e receitas com imagens apetitosas e informação útil.</p>
-    <button class="btn-print" onclick="window.print()">Imprimir esta secção</button>
-  </section>
+<section id="s1">
+  <h2>Descobre Alimentos e Pratos</h2>
+  <p>Gera uma receita com IA e vê a imagem do prato.</p>
+  <div class="card">
+    <div class="grid">
+      <label>Pessoas <input id="pessoas" type="number" value="2"/></label>
+      <label>Tipo cozinha <input id="cozinha" value="portuguesa"/></label>
+      <label>Calorias/pessoa <input id="kcal" type="number" value="600"/></label>
+      <label>Orçamento (€) <input id="orc" type="number" value="12"/></label>
+      <label>Alimentação <input id="diet" value="omnívora"/></label>
+      <label>Ingredientes (vírgulas) <input id="ing" value="frango, arroz"/></label>
+    </div>
+    <div class="row">
+      <button id="btnGerar">Gerar receita</button>
+      <button class="secondary" onclick="window.print()">Imprimir</button>
+    </div>
+    <div id="outReceita" class="card" style="display:none"></div>
+  </div>
+</section>
 
-  <section class="planeia">
-    <h2>Planeia a Semana</h2>
-    <p>Organiza as tuas refeições semanais de forma inteligente e equilibrada.</p>
-    <button class="btn-print" onclick="window.print()">Imprimir esta secção</button>
-  </section>
+<section id="s2">
+  <h2>Planeia a Semana</h2>
+  <p>(MVP) Usa a receita como ideia-base. Iteração futura gera 7 pratos.</p>
+  <div class="row">
+    <button class="secondary" onclick="window.print()">Imprimir</button>
+  </div>
+  <div id="outSemana" class="card" style="display:none"></div>
+</section>
 
-  <section class="tens">
-    <h2>O que tens em casa</h2>
-    <p>Indica os ingredientes que tens e descobre receitas que podes cozinhar já!</p>
-    <button class="btn-print" onclick="window.print()">Imprimir esta secção</button>
-  </section>
+<section id="s3">
+  <h2>O que tens em casa</h2>
+  <p>Introduz ingredientes e estima preços (+10%).</p>
+  <div class="card">
+    <label>Lista (ex.: “frango 1kg, arroz 1kg”) <input id="listaCasa" value="frango 1kg, arroz 1kg"/></label>
+    <div class="row">
+      <button id="btnPrecos">Calcular preços</button>
+      <button class="secondary" onclick="window.print()">Imprimir</button>
+    </div>
+    <div id="outPrecos" class="card" style="display:none"></div>
+  </div>
+</section>
 
-  <footer>
-    © 2025 Planeia o Tacho. Todos os direitos reservados.
-  </footer>
-</body>
-</html>
+<script>
+const $=s=>document.querySelector(s);
+
+// Gerar receita + imagem
+$("#btnGerar").onclick=async()=>{
+  const payload={
+    pessoas:+$("#pessoas").value,
+    tipoCozinha:$("#cozinha").value,
+    caloriasPorPessoa:+$("#kcal").value,
+    orcamentoTotal:+$("#orc").value,
+    tipoAlimentacao:$("#diet").value,
+    ingredientesDisponiveis:$("#ing").value.split(",").map(s=>s.trim()).filter(Boolean)
+  };
+  const r=await fetch("/api/generate-recipe",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify(payload)});
+  const j=await r.json();
+  let html=`<h3>${j.nome||"Receita"}</h3>
+  <p><b>Tempo:</b> ${j.tempo_prep||"-"} | <b>Dificuldade:</b> ${j.dificuldade||"-"} | <b>Calorias:</b> ${j.calorias_total||"-"}</p>`;
+  if(Array.isArray(j.ingredientes)) html+=`<h4>Ingredientes</h4><ul>${j.ingredientes.map(i=>`<li>${i.item} — ${i.quantidade}</li>`).join("")}</ul>`;
+  if(Array.isArray(j.modo_confecao)) html+=`<h4>Modo de confeção</h4><ol>${j.modo_confecao.map(s=>`<li>${s}</li>`).join("")}</ol>`;
+  if(j.curiosidade) html+=`<p><em>${j.curiosidade}</em></p>`;
+  try{
+    const r2=await fetch("/api/food-image",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({dishName:j.nome||"prato"})});
+    const i=await r2.json();
+    if(i.imageUrl) html+=`<img class="img" src="${i.imageUrl}" alt="Imagem do prato">`;
+  }catch(_){}
+  const box=$("#outReceita"); box.style.display="block"; box.innerHTML=html;
+};
+
+// Estimar preços (+10%)
+$("#btnPrecos").onclick=async()=>{
+  const itens=$("#listaCasa").value.split(",").map(s=>s.trim()).filter(Boolean);
+  let total=0, rows=[];
+  for(const q of itens){
+    try{
+      const r=await fetch("/api/preco",{method:"POST",headers:{"Content-Type":"application/json"},body:JSON.stringify({query:q})});
+      const j=await r.json();
+      if(j.preco){ total+=j.preco; rows.push(`<li>${q}: €${j.preco.toFixed(2)} <small>(${j.fonte})</small></li>`); }
+      else rows.push(`<li>${q}: sem preço</li>`);
+    }catch(e){ rows.push(`<li>${q}: erro</li>`); }
+  }
+  $("#outPrecos").style.display="block";
+  $("#outPrecos").innerHTML=`<h4>Preços estimados (+10%)</h4><ul class="prices">${rows.join("")}</ul><p><b>Total:</b> €${total.toFixed(2)}</p>`;
+};
+</script>
+</body></html>
