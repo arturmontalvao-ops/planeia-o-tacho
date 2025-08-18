@@ -3,110 +3,87 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>Boa Mesa – Planeador Inteligente</title>
+  <title>Planeia o Tacho</title>
   <style>
-    body { margin:0; font-family: 'Arial', sans-serif; background:#fafafa; color:#333; }
-    header { background:#000; color:#fff; padding:1rem 2rem; position:sticky; top:0; }
-    header h1 { margin:0; font-size:1.5rem; }
-    section { padding:3rem 2rem; min-height:100vh; }
-    h2 { font-size:2rem; margin-bottom:1rem; }
-    button { padding:.7rem 1.2rem; background:#ff9800; border:none; color:#fff; border-radius:4px; cursor:pointer; margin-top:1rem; }
-    button:hover { background:#e68900; }
-    .output { margin-top:1.5rem; padding:1rem; background:#fff; border-radius:6px; box-shadow:0 2px 6px rgba(0,0,0,0.1); }
-    .image-preview { max-width:100%; border-radius:6px; margin-top:1rem; }
-    /* cores diferentes para cada secção */
-    #descobre { background:linear-gradient(to right,#fff,#f1f8e9); }
-    #planeia { background:linear-gradient(to right,#fff,#e3f2fd); }
-    #casa { background:linear-gradient(to right,#fff,#fce4ec); }
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background-color: #fafafa;
+      color: #333;
+    }
+    header {
+      background: black;
+      color: white;
+      padding: 20px;
+      text-align: center;
+      font-size: 24px;
+      font-weight: bold;
+    }
+    section {
+      padding: 60px 20px;
+      text-align: center;
+    }
+    .descobre {
+      background: #f8e1e1;
+    }
+    .planeia {
+      background: #e1f1f8;
+    }
+    .tens {
+      background: #e1f8e5;
+    }
+    h2 {
+      font-size: 28px;
+      margin-bottom: 20px;
+    }
+    p {
+      font-size: 18px;
+      max-width: 700px;
+      margin: 0 auto 20px;
+    }
+    .btn-print {
+      padding: 10px 20px;
+      background: #333;
+      color: #fff;
+      border: none;
+      cursor: pointer;
+      font-size: 16px;
+      border-radius: 5px;
+    }
+    footer {
+      background: #222;
+      color: #fff;
+      text-align: center;
+      padding: 20px;
+      font-size: 14px;
+    }
   </style>
 </head>
 <body>
   <header>
-    <h1>🍴 Boa Mesa</h1>
+    Planeia o Tacho
   </header>
 
-  <!-- Secção 1: Descobre Alimentos -->
-  <section id="descobre">
-    <h2>Descobre Alimentos</h2>
-    <p>Explora receitas deliciosas e imagens inspiradoras.</p>
-    <form id="form-receita">
-      <label>Pessoas: <input type="number" name="pessoas" value="2"></label><br>
-      <label>Tipo de cozinha: <input type="text" name="tipoCozinha" value="portuguesa"></label><br>
-      <label>Calorias por pessoa: <input type="number" name="caloriasPorPessoa" value="600"></label><br>
-      <label>Orçamento total: <input type="number" name="orcamentoTotal" value="12"></label><br>
-      <label>Tipo de alimentação: <input type="text" name="tipoAlimentacao" value="omnívora"></label><br>
-      <label>Ingredientes disponíveis: <input type="text" name="ingredientesDisponiveis" value="frango, arroz"></label><br>
-      <button type="submit">Gerar Receita</button>
-      <button type="button" onclick="window.print()">Imprimir</button>
-    </form>
-    <div id="receita-output" class="output"></div>
+  <section class="descobre">
+    <h2>Descobre Alimentos e Pratos</h2>
+    <p>Explora novos alimentos e receitas com imagens apetitosas e informação útil.</p>
+    <button class="btn-print" onclick="window.print()">Imprimir esta secção</button>
   </section>
 
-  <!-- Secção 2: Planeia a Semana -->
-  <section id="planeia">
+  <section class="planeia">
     <h2>Planeia a Semana</h2>
-    <p>Organiza refeições equilibradas para cada dia.</p>
-    <button onclick="alert('Funcionalidade em construção 🙂')">Gerar Plano Semanal</button>
-    <button onclick="window.print()">Imprimir</button>
-    <div id="semana-output" class="output"></div>
+    <p>Organiza as tuas refeições semanais de forma inteligente e equilibrada.</p>
+    <button class="btn-print" onclick="window.print()">Imprimir esta secção</button>
   </section>
 
-  <!-- Secção 3: O que tens em casa -->
-  <section id="casa">
+  <section class="tens">
     <h2>O que tens em casa</h2>
-    <p>Indica ingredientes que já tens e descobre o que podes cozinhar.</p>
-    <form id="form-casa">
-      <label>Ingredientes disponíveis: <input type="text" name="ingredientes" value="massa, tomate"></label><br>
-      <button type="submit">Gerar Ideia</button>
-      <button type="button" onclick="window.print()">Imprimir</button>
-    </form>
-    <div id="casa-output" class="output"></div>
+    <p>Indica os ingredientes que tens e descobre receitas que podes cozinhar já!</p>
+    <button class="btn-print" onclick="window.print()">Imprimir esta secção</button>
   </section>
 
-<script>
-  // Função: Gerar Receita
-  document.getElementById("form-receita").addEventListener("submit", async (e)=>{
-    e.preventDefault();
-    const fd = new FormData(e.target);
-    const payload = {
-      pessoas: Number(fd.get("pessoas")),
-      tipoCozinha: fd.get("tipoCozinha"),
-      caloriasPorPessoa: Number(fd.get("caloriasPorPessoa")),
-      orcamentoTotal: Number(fd.get("orcamentoTotal")),
-      tipoAlimentacao: fd.get("tipoAlimentacao"),
-      ingredientesDisponiveis: fd.get("ingredientesDisponiveis").split(",").map(i=>i.trim())
-    };
-    const r = await fetch("/api/generate-recipe",{
-      method:"POST",
-      headers:{"Content-Type":"application/json"},
-      body: JSON.stringify(payload)
-    });
-    const receita = await r.json();
-    let html = `<h3>${receita.nome}</h3>
-                <p><strong>Tempo:</strong> ${receita.tempo_prep} | <strong>Dificuldade:</strong> ${receita.dificuldade}</p>
-                <p><strong>Calorias totais:</strong> ${receita.calorias_total}</p>
-                <h4>Ingredientes:</h4><ul>${receita.ingredientes.map(i=>`<li>${i.item} – ${i.quantidade}</li>`).join("")}</ul>
-                <h4>Modo de confeção:</h4><ol>${receita.modo_confecao.map(p=>`<li>${p}</li>`).join("")}</ol>
-                <p><em>${receita.curiosidade}</em></p>`;
-
-    // Buscar imagem
-    const imgResp = await fetch("/api/food-image",{
-      method:"POST", headers:{"Content-Type":"application/json"},
-      body: JSON.stringify({ dishName: receita.nome })
-    });
-    const imgData = await imgResp.json();
-    if(imgData.imageUrl) html += `<img src="${imgData.imageUrl}" class="image-preview">`;
-
-    document.getElementById("receita-output").innerHTML = html;
-  });
-
-  // O que tens em casa (simples, ainda só mostra input)
-  document.getElementById("form-casa").addEventListener("submit",(e)=>{
-    e.preventDefault();
-    const fd = new FormData(e.target);
-    document.getElementById("casa-output").innerHTML =
-      `<p>Com os ingredientes <strong>${fd.get("ingredientes")}</strong>, podes gerar ideias com a API (a implementar).</p>`;
-  });
-</script>
+  <footer>
+    © 2025 Planeia o Tacho. Todos os direitos reservados.
+  </footer>
 </body>
 </html>
